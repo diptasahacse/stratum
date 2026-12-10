@@ -1,0 +1,24 @@
+{
+  "name": "stratum",
+  "owner": {
+    "name": "Stratum maintainers",
+    "url": "https://github.com/diptasahacse/stratum"
+  },
+  "description": "Stratum: documentation-first, human-approved agentic workflow for any repository.",
+  "plugins": [
+    {
+      "name": "stratum",
+      "source": "./integrations/plugin",
+      "description": "Documentation-first, human-approved agentic workflow for enterprise-scale software: vision, analysis, NFRs, architecture and decisions documented and approved before code; every change (feature, bug, refactor, upgrade, optimisation) becomes a validated pull request.",
+      "category": "development",
+      "tags": [
+        "workflow",
+        "sdlc",
+        "architecture",
+        "requirements",
+        "nfr",
+        "adr"
+      ]
+    }
+  ]
+}

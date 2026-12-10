@@ -1,0 +1,20 @@
+---
+title: Supported AI tools
+---
+
+# Supported AI tools
+
+Stratum works with every agent that reads `AGENTS.md`, and adds each tool's own features where the tool documents
+them: skills, subagents, an MCP server, guard and session hooks, plugins and extensions.
+
+- [Install in any AI tool](/install): the three ways in and what each tool gets
+- [Tool profiles](/reference/tools): exactly which files each tool id writes (generated from the engine)
+- [Enforcement in every tool](/install/enforcement): agent-side hooks, git hook and CI
+- [A tool Stratum does not know](/install/any-tool): custom profiles, MCP snippets, a bootstrap prompt
+
+## MCP server
+
+`stratum mcp` serves the agent-safe commands over stdio: `stratum_next`, `stratum_route`, `stratum_search`,
+`stratum_show`, `stratum_trace`, `stratum_impact`, `stratum_owner`, `stratum_check`, `stratum_lint`,
+`stratum_status`, `stratum_graph`, `stratum_new`, `stratum_propose`, `stratum_mark`. Approval is deliberately
+**not** exposed. `stratum mcp-config` prints the entry for any tool's MCP settings.

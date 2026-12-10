@@ -1,0 +1,33 @@
+---
+title: Layers and gates
+---
+
+# Layers and gates
+
+| # | Layer | Purpose | Documents | Skill |
+|---|---|---|---|---|
+| 0 | Governance | rules of the project | constitution `CON` | stratum-onboard |
+| 1 | Vision | why, for whom, what success means | `VIS`, `GOAL`, `PER` | stratum-vision |
+| 2 | Analysis | how the vision becomes real; exactly what is required | `ANA`, `CAP`, `FR`, `NFR`, `RISK` | stratum-analysis, stratum-nfr |
+| 3 | Architecture | how it is built, and why | `ARC`, `ADR`, `SVC`, `SLO` | stratum-architecture, stratum-decision, stratum-reliability |
+| 4 | Planning | exact, verifiable units of work | `WI`, `TASK`, `INIT` | stratum-planning, stratum-work |
+| 5 | Implementation | code satisfying approved work, independently validated | `VAL` | stratum-implement, stratum-validate |
+| - | Cross-cutting | unknowns and changes | `Q`, `CR` | stratum-change |
+
+## Gate modes
+
+- **local** (default): a document can be approved as soon as **its own upstream** documents are approved. Work moves slice by slice.
+- **global**: each layer is a milestone. `stratum gate N` must pass before layer N+1 starts.
+
+## Exit criteria (`stratum gate`)
+
+| Layer | Passes when |
+|---|---|
+| 0 | the constitution is approved |
+| 1 | vision, goals and personas are approved |
+| 2 | capabilities, FRs and NFRs are approved; domain, feasibility and capacity analyses are approved; every required NFR category is covered; every must-have FR is approved; every capability has FRs |
+| 3 | overview, data and security views, ADRs and services are approved; every capability has a service; every service has an SLO; every NFR is addressed |
+| 4 | every must-have FR has approved work |
+| 5 | all work is done |
+
+The required NFR categories, the architecture views and the other criteria are configurable under `[gates]` and `[nfr]`.

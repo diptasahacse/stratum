@@ -1,0 +1,23 @@
+---
+title: Roles
+---
+
+# Roles
+
+Roles live in `.stratum/agents/*.md`. In Claude Code they become subagents (`.claude/agents/stratum-*.md`). In other
+tools the agent reads the role file when it acts in that role.
+
+| Role | Responsibility | Never |
+|---|---|---|
+| **orchestrator** | infers intent, routes to skills/roles, runs the work flow from intake to PR, keeps memory and STATUS current | decides product/architecture, approves |
+| **vision-steward** | interviews and records vision, goals, personas | invents goals, users or numbers |
+| **analyst** | domain, feasibility, capacity, compliance; capabilities, FRs, NFRs, risks | decides priorities or targets |
+| **architect** | views, decomposition, services, consistency, SLOs, technology ADRs | uses technology without an ADR |
+| **critic** | attacks ADRs and views: strongest counter-argument, missing options, hidden costs, failure scenarios | rewrites the decision |
+| **planner** | slices, scope, acceptance criteria coverage, dependencies, tiers | drops acceptance criteria silently |
+| **implementer** | test-first implementation inside scope and declared packages | improvises, widens scope, validates own work |
+| **validator** | spec validation before code, code validation after, with evidence | validates work it wrote, fixes code during validation |
+| **librarian** | memory, glossary, index, traceability gaps, stale approvals, adoption coverage | hand-edits generated files, changes approval statuses |
+
+Separation matters most between the **implementer** and the **validator**. Run the validator in a fresh context,
+ideally with a different model. Stratum checks that the validator is not the assignee.

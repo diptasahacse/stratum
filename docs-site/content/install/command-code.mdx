@@ -1,0 +1,32 @@
+---
+title: Command Code
+---
+
+# Command Code
+
+Command Code reads `AGENTS.md` and both `.commandcode/skills/` and `.agents/skills/`, so the base install already
+gives it the contract and the skills. The `commandcode` tool id adds the rest:
+
+```bash
+python3 install.py /path/to/repo --tools commandcode      # or: stratum tools add commandcode
+```
+
+| File | What |
+|---|---|
+| `.commandcode/agents/stratum-*.md` | the nine roles as custom agents (`name`, `description`, system prompt) |
+| `.commandcode/settings.json` | `SessionStart` (project state) and `PreToolUse` on shell / write / edit (guard) |
+| `.mcp.json` | the `stratum` MCP server (project scope, shared with Claude Code) |
+
+The guard answers with `permissionDecision: "deny"` and a reason the model sees, so it stops and explains instead
+of retrying. Check the MCP server with `cmd mcp list`.
+
+## Every repository, from inside Command Code
+
+Command Code reads personal skills from `~/.agents/skills/`. Install the setup skill there once:
+
+```bash
+python3 install.py --global-skill
+```
+
+Then say *"set up Stratum here"* in any repository; the skill previews, asks, and installs with
+`--tools commandcode` (plus any other tools it detects).

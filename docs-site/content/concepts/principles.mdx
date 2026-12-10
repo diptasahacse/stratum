@@ -1,0 +1,26 @@
+---
+title: Principles
+---
+
+# Principles
+
+1. **Documents are the source of truth.** Code is derived from approved documents, never the reverse.
+2. **Nothing is guessed.** Missing information becomes a question (`Q-xxxx`), and work that depends on it stops.
+3. **Agents propose, humans decide.** Every decision comes with options, trade-offs and a recommendation. Only a human approves.
+4. **Every artefact explains why it exists.** Documents trace to their upstream documents, so you can follow the chain from
+   a line of work back to the vision.
+5. **Approved means frozen.** A content hash is recorded at approval. Any later edit makes the approval stale.
+   Changes go through change requests.
+6. **Process is proportional.** Tiers (0 trivial … 3 architectural) and [work kinds](/work/kinds) decide how much process a change needs.
+7. **Generated views are never hand-edited.** `STATUS.md`, the document index and the inventory come from the documents.
+8. **Enforcement lives outside the agent.** A standard-library CLI, git hooks, CI and CODEOWNERS check the rules,
+   so any AI tool (or human) is held to the same standard.
+
+## Why this works with any AI tool
+
+| Layer | Standard | Read by |
+|---|---|---|
+| Instructions | `AGENTS.md` | Codex, Cursor, Copilot, Gemini CLI, Windsurf, Aider, Zed, Amp, Claude Code (via `CLAUDE.md` import) and more |
+| Procedures | Agent Skills (`SKILL.md` folders) | Claude Code, Codex, Cursor, Copilot, Gemini CLI and more |
+| Enforcement | Python standard library CLI + git + CI | anything that can run a shell command |
+| Optional | MCP server (`stratum mcp`) | MCP-capable tools |

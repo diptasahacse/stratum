@@ -1,0 +1,22 @@
+# =====================================================================================
+# Technology radar: which packages/technologies the organisation adopts.
+# Rings: adopt (use freely) | trial (allowed with an approved ADR) | assess (spike only, ADR needed) | hold (do not add)
+# `stratum deps check` enforces it for newly added packages. Tables are ecosystems:
+# npm, pypi, go, cargo, maven, nuget, rubygems, packagist, or "any".
+# =====================================================================================
+
+[npm]
+# react = "adopt"
+# zod = "adopt"
+# lodash = "adopt"
+# moment = "hold"          # example: use date-fns or Temporal
+
+[pypi]
+# requests = "adopt"
+# pydantic = "adopt"
+
+[go]
+
+[maven]
+
+[any]

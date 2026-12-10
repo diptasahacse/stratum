@@ -1,0 +1,30 @@
+---
+title: পুরনো project-এ চালু করা
+---
+
+# পুরনো (existing) project-এ চালু করা
+
+পুরো system আগে document না করেও শুরু করা যায়। প্রতিটা ধাপ নিজে থেকেই কাজে লাগে।
+
+| ধাপ | কী হয় |
+|---|---|
+| ০ Install | `.stratum/` যোগ হয়, AGENTS.md-এ অংশ বসে, CI warn mode-এ থাকে। Code-এ হাত পড়ে না |
+| ১ Bootstrap | `stratum scan` repo-র তালিকা বানায় (ভাষা, manifest, service-এর সম্ভাব্য root, deploy, API, migration, CI, test)। Agent as-is architecture, service document (`code_paths` সহ) আর retroactive ADR লেখে। আপনি batch-এ approve করেন |
+| ২ Work flow | প্রতিটা নতুন কাজ work item দিয়ে যায়। যেখানে হাত পড়ে, শুধু সেখানকার document বিস্তারিত হয় |
+| ৩ Enforce | `[ci] mode = "enforce"`, CODEOWNERS আর PR approval চালু হয় |
+| ৪ Full | Critical service-এর NFR আর SLO |
+
+## অগ্রগতি মাপা
+
+`STATUS.md → Adoption coverage` অংশে তিনটা জিনিস দেখা যায়:
+
+- কত % source file কোনো documented service-এর `code_paths`-এ পড়ে
+- কত service-এর SLO আছে
+- কত retroactive document approve হয়েছে
+
+`stratum owner <path>` বলে দেয় একটা file কোন service-এর, বা সেটা এখনো document করা হয়নি।
+
+## নিয়ম
+
+- Retroactive document-এ শুধু code, config বা CI-তে যাচাই করা যায় এমন তথ্য থাকে। প্রতিটা দাবির পাশে প্রমাণ (file path) থাকে।
+- কেন কোনো কিছু বেছে নেওয়া হয়েছিল, কেউ না জানলে লেখা হয় "reason unknown"। কখনো বানিয়ে লেখা হয় না।

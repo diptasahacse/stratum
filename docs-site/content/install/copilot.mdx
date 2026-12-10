@@ -1,0 +1,37 @@
+---
+title: GitHub Copilot
+---
+
+# GitHub Copilot (CLI, cloud agent, VS Code)
+
+Copilot reads `AGENTS.md` and skills from `.github/skills/`, `.claude/skills/` or `.agents/skills/`. The `copilot`
+tool id adds:
+
+```bash
+python3 install.py /path/to/repo --tools copilot      # or: stratum tools add copilot
+```
+
+| File | What |
+|---|---|
+| `.github/copilot-instructions.md` | a short pointer to `AGENTS.md` (Stratum block, your text kept) |
+| `.github/agents/stratum-*.agent.md` | the nine roles as custom agents |
+| `.vscode/mcp.json` | the `stratum` MCP server for VS Code agent mode |
+
+Copilot CLI keeps MCP servers in your user config. Add Stratum once with `/mcp add`, using the values from:
+
+```bash
+python3 .stratum/bin/stratum.py mcp-config --absolute
+```
+
+## The plugin (Copilot CLI)
+
+Copilot CLI reads the same marketplace file as Claude Code:
+
+```bash
+copilot plugin marketplace add diptasahacse/stratum
+copilot plugin install stratum@stratum
+```
+
+It installs the 16 skills, including `stratum-setup` for *"set up Stratum here"*. Copilot has no Stratum hooks:
+the guard role is played by the git pre-commit hook and the CI checks on every pull request, which is where the
+Copilot cloud agent works anyway.

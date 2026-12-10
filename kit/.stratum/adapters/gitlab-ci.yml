@@ -1,0 +1,24 @@
+# Merge this job into your .gitlab-ci.yml.
+# PR-comment approvals are GitHub-only for now; on GitLab, approve in a terminal with `stratum approve`
+# and protect .stratum/approvals.jsonl with CODEOWNERS + required approvals.
+stratum:
+  image: python:3.12-slim
+  stage: test
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git >/dev/null
+  script:
+    - |
+      S="python3 .stratum/bin/stratum.py"
+      if [ -n "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" ]; then
+        BASE="origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+        git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+        $S lint --ci --base "$BASE"
+        ITEM=$(printf '%s' "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" | grep -oE '([A-Z][A-Z0-9]*-)?(WI|TASK)-[0-9]{4,}' | head -n1 || true)
+        if [ -n "$ITEM" ]; then
+          $S scope "$ITEM" --base "$BASE" --ci
+          $S deps check --item "$ITEM" --base "$BASE" --ci
+        fi
+      else
+        $S lint --ci
+      fi
+      $S status --check --ci

@@ -1,0 +1,8 @@
+.sync/
+_to_delete/
+stratum-v0.1-draft.zip
+__pycache__/
+*.pyc
+node_modules/
+.next/
+docs-site/public/_pagefind/

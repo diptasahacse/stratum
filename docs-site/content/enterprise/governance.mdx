@@ -1,0 +1,78 @@
+---
+title: Governance
+---
+
+# Governance
+
+## Organisation policy
+
+`config/org.toml` in the registry is inherited by every repository. Keys under `[policy] locked` cannot be changed locally:
+
+```toml
+[policy]
+locked = ["approval.rules", "approval.groups", "approval.separation_of_duties", "approval.channels",
+          "dependencies.require_declaration", "project.require_namespace", "ci.mode"]
+```
+
+A repository that changes a locked value gets `POLICY_OVERRIDE` errors.
+
+## Risk-based approval routing
+
+```toml
+[approval]
+channels = ["pr"]
+separation_of_duties = true
+sla_days = 3
+rules = [
+  { match = { exception = true }, groups = ["arb"], quorum = 2 },
+  { match = { type = "adr", level = "enterprise" }, groups = ["arb"], quorum = 2, min_proposed_days = 5 },
+  { match = { type = "work", kind = "security" }, groups = ["security"], quorum = 1 },
+  { match = { tier_min = 3 }, groups = ["arb"], quorum = 1 },
+  { match = { domain = "payments" }, groups = ["payments-leads"], quorum = 1 },
+]
+
+[approval.groups]
+arb = ["chief-architect", "principal-a", "principal-b"]
+security = ["ciso", "appsec-lead"]
+payments-leads = ["pay-lead-1", "pay-lead-2"]
+
+[approval.delegations]
+chief-architect = { to = "principal-a", until = "2026-12-31" }
+```
+
+- The **first matching rule** decides the groups, the quorum and the comment period (`min_proposed_days`, counted from
+  `proposed_at`, which `stratum propose` sets).
+- **Separation of duties**: the `author`/`assignee` cannot approve. In a terminal, neither can the last committer of the file.
+- **Quorum**: distinct approvers from the groups must approve the same content. STATUS shows progress and overdue proposals.
+
+## Platform decisions and exceptions
+
+Enterprise ADRs (`level: enterprise`) live in the registry. A repository that must deviate writes its own ADR with
+`exception_to: [ORG-ADR-0004]`, and the exception rule routes it to the architecture board.
+
+## Tech radar
+
+```toml
+# tech-radar.toml (registry) - rings: adopt | trial | assess | hold
+[npm]
+react = "adopt"
+moment = "hold"
+[pypi]
+pydantic = "adopt"
+```
+
+`stratum deps check` rejects new `hold` packages and requires an approved ADR in the work item for `trial`/`assess` ones.
+`[radar] unlisted` sets what happens with packages not on the radar (`warn`, `error` or `ignore`).
+
+## Fitness functions
+
+```toml
+[fitness]
+checks = [
+  { id = "no-cross-module-imports", adr = "ADR-0002", run = "npx depcruise src --validate" },
+  { id = "no-shared-db-tables", adr = "ADR-0005", run = "python3 tools/check_table_owners.py" },
+]
+```
+
+`stratum fitness run` executes them (in CI too), records results in `.stratum/ops/fitness-results.json`, and STATUS shows
+failures. ADRs can list their checks in a `fitness:` field; unknown IDs are flagged.

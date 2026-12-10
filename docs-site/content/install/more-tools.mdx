@@ -1,0 +1,37 @@
+---
+title: OpenCode, Kiro, Windsurf & more
+---
+
+# OpenCode, Kiro, Windsurf and more
+
+## OpenCode
+
+Reads `AGENTS.md` and `.agents/skills/`. `--tools opencode` adds the MCP server to `opencode.json`
+(`mcp.servers.stratum`, type `local`). If your project uses `opencode.jsonc` (with comments), Stratum leaves it alone
+and prints the snippet to paste.
+
+## Kiro
+
+Reads `AGENTS.md` as always-included steering. `--tools kiro` copies the skills to `.kiro/skills/` and adds the
+MCP server to `.kiro/settings/mcp.json`.
+
+## Windsurf
+
+Reads `AGENTS.md` (into its rules engine) and `.agents/skills/`, so `--tools windsurf` writes nothing extra.
+Windsurf's MCP configuration is global only: paste the output of `stratum mcp-config --absolute` into
+`~/.codeium/windsurf/mcp_config.json`.
+
+## Cline
+
+Reads `AGENTS.md`. Add the MCP server in Cline's MCP settings with `stratum mcp-config --absolute`.
+
+## Aider
+
+`--tools aider` creates `.aider.conf.yml` with `read: [AGENTS.md]` (or tells you to add it to an existing file).
+Aider has no skills, hooks or MCP; the git hook and CI enforce the rules.
+
+## Amp, Antigravity, Zed, Warp, Junie, Roo Code, Kilo Code, goose, Devin, Jules, Factory, Augment...
+
+They read `AGENTS.md` (and, where supported, `.agents/skills/`): the base install is all they need. These names are
+accepted as aliases of `agents`, for example `--tools amp,zed`. If one of them speaks MCP, add the server with
+`stratum mcp-config`.

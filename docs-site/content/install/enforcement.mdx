@@ -1,0 +1,47 @@
+---
+title: Enforcement in every tool
+---
+
+import { Callout } from 'nextra/components'
+
+# Enforcement in every tool
+
+Instructions are suggestions to a model. Stratum's rules are enforced in three places, from fastest to firmest:
+
+| Layer | Where | Covers |
+|---|---|---|
+| **Agent-side hooks** | Claude Code, Codex, Command Code, Gemini CLI, Cursor | stops a protected action before it happens and tells the model why |
+| **git pre-commit hook** | every machine with `--hooks` | every commit, whatever tool or human made it |
+| **CI on the pull request** | GitHub Actions / GitLab | the final gate: lint, status, scope, dependencies, contracts, fitness |
+
+## What the agent-side guard checks
+
+| Rule | Claude Code | Codex | Command Code | Gemini CLI | Cursor |
+|---|---|---|---|---|---|
+| no edits to `.stratum/approvals.jsonl` (and the approval workflow) | deny | deny | deny | deny | shell only |
+| no `stratum approve / reject / supersede`, no `/stratum approve` PR comments | deny | deny | deny | deny | deny |
+| no `git commit --no-verify`, no `core.hooksPath` change | deny | deny | deny | deny | deny |
+| `.stratum/config.toml`, CODEOWNERS, CI files | ask | deny + reason | deny + reason | deny + reason | – |
+| edit outside the current work item's `scope` | warn | – | – | – | – |
+| project state at session start | ✓ | ✓ | ✓ | ✓ | – |
+| intent routing for each message | ✓ | ✓ | – | – | – |
+
+Configure it under `[guard]` in `.stratum/config.toml`: `protected`, `human_owned`, `scope = "warn" | "block" | "off"`,
+`block_no_verify`. `[adapters] agent_hooks = false` turns the agent-side hooks off entirely.
+
+## Designed to fail open
+
+The hook command tries `python3`, then `python`, then `py -3`, and ends with `exit 0`. The engine always answers in
+JSON with exit code 0. So a missing interpreter, a missing engine or a bug in Stratum can never block your agent -
+it only means that layer is silent, and git + CI still catch the problem.
+
+<Callout type="info">
+  The hook command line works in sh, bash, Git Bash, PowerShell 7 and cmd. Windows PowerShell 5.1 cannot parse `||`;
+  there the hook is skipped (with a notice) and git + CI enforce.
+</Callout>
+
+## What only a human can do
+
+Approving, rejecting and superseding run only in an interactive terminal (`stratum approve`) or through the
+PR-comment workflow, which checks that the commenter has write access and runs from the trusted base branch. Protect
+`.stratum/` and `docs/` with CODEOWNERS and branch protection: that, not any hook, is the real boundary.

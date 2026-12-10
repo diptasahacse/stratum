@@ -1,0 +1,109 @@
+name: stratum-approve
+
+# Humans approve documents by commenting on a pull request, e.g.
+#   /stratum approve WI-0042 --packet
+#   /stratum approve ADR-0007 FR-0012
+# The CLI and the rules come from the trusted BASE branch; the documents come from the PR branch.
+# The approval is recorded with by = the commenter's GitHub login and channel = pr, then pushed to the PR.
+# Note: commits pushed with GITHUB_TOKEN do not start other workflows. Re-run CI on the PR afterwards,
+# or give this workflow a GitHub App token.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  approve:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/stratum approve')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      NUMBER: ${{ github.event.issue.number }}
+      ACTOR: ${{ github.event.comment.user.login }}
+    steps:
+      - name: The commenter must have write access
+        run: |
+          perm=$(gh api "repos/$REPO/collaborators/$ACTOR/permission" --jq .permission)
+          case "$perm" in
+            admin|maintain|write) echo "ok: $ACTOR has $perm" ;;
+            *) echo "$ACTOR ($perm) may not approve"; exit 1 ;;
+          esac
+
+      - name: Find the PR branches
+        id: pr
+        run: |
+          gh api "repos/$REPO/pulls/$NUMBER" > pr.json
+          echo "head_ref=$(jq -r .head.ref pr.json)" >> "$GITHUB_OUTPUT"
+          echo "head_repo=$(jq -r .head.repo.full_name pr.json)" >> "$GITHUB_OUTPUT"
+          echo "base_ref=$(jq -r .base.ref pr.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Refuse pull requests from forks
+        if: steps.pr.outputs.head_repo != github.repository
+        run: |
+          echo "PR-comment approval works only for branches of this repository. Approve locally with 'stratum approve'."
+          exit 1
+
+      - name: Check out the trusted base branch (CLI + rules)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr.outputs.base_ref }}
+          path: trusted
+
+      - name: Check out the PR branch (documents)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.pr.outputs.head_ref }}
+          path: pr
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Approve
+        shell: bash
+        env:
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          line=$(printf '%s\n' "$BODY" | head -n1 | sed -E 's#^/stratum approve##')
+          ids=""; packet=""
+          for a in $line; do
+            case "$a" in
+              --packet) packet="--packet" ;;
+              *) if printf '%s' "$a" | grep -Eq '^([A-Z][A-Z0-9]*-)?[A-Z]+-[0-9]{4,}$'; then ids="$ids $a"; else echo "ignored: $a"; fi ;;
+            esac
+          done
+          if [ -z "$ids" ]; then echo "no document IDs given" | tee approve.log; exit 1; fi
+          set +e
+          python3 trusted/.stratum/bin/stratum.py --root pr approve $ids $packet \
+            --channel pr --by "$ACTOR" --trusted-config trusted/.stratum/config.toml \
+            --note "PR #$NUMBER" > approve.log 2>&1
+          code=$?
+          cat approve.log
+          exit $code
+
+      - name: Commit the approval to the PR branch
+        working-directory: pr
+        env:
+          HEAD_REF: ${{ steps.pr.outputs.head_ref }}
+        run: |
+          git config user.name "stratum-approve[bot]"
+          git config user.email "stratum-approve@users.noreply.github.com"
+          git add -A .stratum/approvals.jsonl docs STATUS.md .stratum/memory/index.md
+          git commit -m "stratum: approved by @$ACTOR via PR comment" || echo "nothing to commit"
+          git push origin "HEAD:$HEAD_REF"
+
+      - name: Report back on the PR
+        if: always()
+        run: |
+          if [ -f approve.log ]; then
+            body=$(printf 'Stratum approval result for @%s:\n\n```\n%s\n```\n' "$ACTOR" "$(tail -n 40 approve.log)")
+          else
+            body="Stratum approval did not run - see the workflow log."
+          fi
+          gh api "repos/$REPO/issues/$NUMBER/comments" -f body="$body" >/dev/null

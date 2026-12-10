@@ -1,0 +1,82 @@
+---
+title: Claude Code
+---
+
+import { Callout, Steps } from 'nextra/components'
+
+# Claude Code
+
+Two options. The **plugin** is the recommended one: install it once, use it in every repository, update it with
+one command.
+
+## Option A: the Stratum plugin (recommended)
+
+<Steps>
+### Add the marketplace and install
+
+Inside a Claude Code session:
+
+```text
+/plugin marketplace add diptasahacse/stratum
+/plugin install stratum@stratum
+```
+
+Or from your shell: `claude plugin marketplace add diptasahacse/stratum` then `claude plugin install stratum@stratum`.
+
+### Set up a repository
+
+Open Claude Code in the repository and say *"set up Stratum here"* (or *"ei repo te Stratum setup koro"*). The
+`stratum-setup` skill shows the files it would create, asks you, and installs with the tool id `claude-plugin`: the
+repository gets `.stratum/`, `AGENTS.md`, `docs/` and a `CLAUDE.md` pointer; skills, subagents and hooks come from
+the plugin.
+
+### Work normally
+
+Talk about what you want. Skills appear as `/stratum:stratum-work`, `/stratum:stratum-vision`, ... and roles as
+subagents `stratum:stratum-validator`, `stratum:stratum-architect`, ... - but you never have to type them.
+</Steps>
+
+What the plugin's hooks do:
+
+| Hook | Effect |
+|---|---|
+| `SessionStart` | adds the project state to the conversation: pending approvals, open questions, work in flight, the current branch's work item and scope, the earliest open layer, working memory. In a repository without Stratum it adds one line saying setup is available. |
+| `UserPromptSubmit` | routes your message (English, Bangla, romanised Bangla) to the right skill and flags "ok / approve" in chat as not-an-approval |
+| `PreToolUse` | denies edits to `.stratum/approvals.jsonl`, `stratum approve/reject/supersede`, `/stratum approve` PR comments, `git commit --no-verify`; asks before edits to `.stratum/config.toml`, CODEOWNERS and CI files; warns on edits outside the current work item's scope |
+
+When the plugin is newer than the repository's engine, the session start says so and offers an upgrade through the
+setup skill (preview first). Update the plugin itself with `claude plugin update stratum@stratum`.
+
+### Whole team
+
+Commit this to the repository's `.claude/settings.json` so every teammate is offered the plugin:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "stratum": { "source": { "source": "github", "repo": "diptasahacse/stratum" } }
+  },
+  "enabledPlugins": { "stratum@stratum": true }
+}
+```
+
+## Option B: project files only
+
+```bash
+python3 install.py /path/to/repo --tools claude
+```
+
+This writes everything into the repository: `CLAUDE.md` (imports `@AGENTS.md`), `.claude/skills/stratum-*`,
+`.claude/agents/stratum-*`, the MCP server in `.mcp.json`, and the same three hooks in `.claude/settings.json`
+(calling the repository's own engine). Nobody needs to install anything, but upgrades go through `install.py --upgrade`.
+
+<Callout type="warning">
+  Do not use both: switch with `stratum tools add claude-plugin`, which removes the project copies of skills,
+  subagents and hooks (your own hooks and settings are kept). `stratum doctor` warns when both are active.
+</Callout>
+
+<Callout type="info">
+  Hooks need Python 3.9+ as `python3`, `python` or `py`. Without it they stay silent and never block anything; the
+  git hook and CI still enforce the rules. On Windows, Claude Code runs hooks in Git Bash, or in PowerShell when Git
+  Bash is missing; the hook command works in both.
+</Callout>

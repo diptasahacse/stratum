@@ -1,0 +1,45 @@
+---
+title: Conversation and language
+---
+
+# Conversation and language
+
+## No commands needed
+
+People talk normally. The agent reads the conversation, not only the last message, and routes it (skill `stratum-router`):
+
+| The person talks about | The agent goes to |
+|---|---|
+| setup, an existing codebase, adoption | onboarding |
+| the idea, problem, users, goals | vision |
+| how to realise it, requirements, feasibility, compliance | analysis |
+| traffic, latency, uptime, cost targets | NFRs, reliability |
+| services, data, consistency, scaling | architecture |
+| "X vs Y", which to choose | decision (ADR) |
+| any change to the system | work item ([any request → PR](/work)) |
+| changing something already approved | change request |
+| progress, what's next | `stratum next` / `stratum status` summary |
+| "remember", "from now on" | memory |
+| "ok / thik ache / approve" | not an approval: the agent tells you the exact approve command or PR comment |
+| an answer to an open question | recorded in the question; the blocked work continues |
+
+When unsure, the agent runs `stratum route "<message>"`. It returns ranked intents with the matched signals (English,
+Bangla script and romanised Bangla), related documents, code areas with their services, and open questions the message may
+answer. With low confidence the agent asks one short question offering the top two readings.
+
+```bash
+$ stratum route "checkout page e 500 error ashche, kaj korche na"
+  1. work:bugfix   -> stratum-work (kind bugfix)   score 5.5   signals: error, 500, error ashche, kaj korche na
+Confidence: high. Proceed with the top intent's skill.
+```
+
+The signal list is in [Intent routing signals](/reference/routing-signals). Projects can add their own under `[routing.signals]`.
+
+## Language
+
+```toml
+[language]
+discussion = "mirror"          # reply in the user's own mix: Bangla, English, mixed or romanised Bangla
+documents = "en"               # one language for documents keeps them searchable and reviewable
+keep_terms_in_english = true   # FR, NFR, SLO, ADR, API and code names stay in English
+```

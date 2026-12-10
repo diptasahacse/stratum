@@ -1,0 +1,48 @@
+---
+title: Lint codes
+---
+
+# Lint codes
+
+`stratum lint` (and CI) report these. "Error in approved" means a warning while the document is proposed and an error
+once it is approved.
+
+| Code | Meaning | How to fix |
+|---|---|---|
+| `FRONTMATTER` | id, type, title or status missing | add the fields (create documents with `stratum new`) |
+| `UNKNOWN_TYPE` / `BAD_ID` / `BAD_STATUS` | type, ID format or status not allowed | see [Document types](/reference/document-types) |
+| `DUPLICATE_ID` | two documents share an ID | `stratum renumber --fix-duplicates` |
+| `NAMESPACE_REQUIRED` | ID without this repository's namespace | `stratum renumber OLD NEW` |
+| `FILENAME` | file name does not start with the ID | rename the file |
+| `TRACE_UNKNOWN` | traces an ID that exists neither locally nor in the registry | fix the ID, or set `[federation] registry_path` |
+| `TRACE_RULE` | missing required upstream type | add traces (warning for drafts and retroactive documents) |
+| `TRACES_RETIRED` | traces a superseded/deprecated/rejected document | review through a change request |
+| `APPROVAL_MISSING` | approved-like status without a human approval record | revert the status; ask a human to approve |
+| `APPROVAL_STALE` | content changed after approval | revert, or raise a CR and re-approve |
+| `APPROVAL_QUORUM` | approved status, but not enough approvers from the rule's groups | collect the remaining approvals |
+| `UPSTREAM_NOT_APPROVED` | approved while something it traces is not | approve upstream first |
+| `APPROVAL_OVERDUE` | proposed longer than `sla_days` | review it |
+| `APPROVAL_LOG` / `APPROVAL_LOG_REWRITTEN` | invalid log line / log changed rather than appended | restore the log from git |
+| `APPROVAL_CHANNEL` / `APPROVER_NOT_ALLOWED` | approval through a disabled channel / by someone not allowed | approve again correctly |
+| `POLICY_OVERRIDE` | a locked organisation setting is changed locally | remove the local override |
+| `PLACEHOLDER` | unresolved blanks, `TBD`, `TODO` (error in approved) | fill them, or ask a question |
+| `SECTION_MISSING` / `SECTION_EMPTY` | required section missing/empty (error in approved) | write the section |
+| `WORK_KIND` / `WORK_FIELD` | unknown work kind / kind-required field empty | fix kind; fill e.g. `packages`, `baseline`, `target` |
+| `WORK_CHILDREN` | work item done while child tasks are not | finish or cancel the children |
+| `TASK_SCOPE` | executable task/work item without `scope` | declare the paths |
+| `SCOPE_OUTSIDE_SERVICE` | scope outside the `code_paths` of the traced services | narrow the scope or fix traces |
+| `SPEC_VALIDATION` / `CODE_VALIDATION` | in-progress without a passing spec validation / done without a passing code validation | run the validator |
+| `VALIDATOR_NOT_INDEPENDENT` | the validator is the assignee | use another agent/person |
+| `VALIDATION_TARGET` / `_KIND` / `_VERDICT` / `_VALIDATOR` / `_OUTDATED` | malformed or outdated validation report | fix, or re-validate |
+| `BLOCKED_BY_QUESTION` | work in progress while a blocking question is open | `stratum mark ID blocked`, get the answer |
+| `QUESTION_BLOCKS` / `UNKNOWN_REFERENCE` / `CHANGE_AFFECTS` | references to unknown IDs | fix the IDs |
+| `SUPERSEDED_BY` | superseded without a valid successor | use `stratum supersede` |
+| `NFR_CATEGORY` | NFR category not allowed | see `[nfr]` |
+| `SLA_STRICTER_THAN_SLO` / `SLO_OBJECTIVE` | SLA tighter than the SLO / objective not numeric | correct the numbers |
+| `SERVICE_CODE_PATHS` | service without `code_paths` | declare the paths it owns |
+| `POSTMORTEM_OVERDUE` | hotfix past `postmortem_due` without an approved postmortem | write `analysis --kind postmortem` |
+| `BUDGET_FREEZE` | feature work for a service whose error budget is exhausted | reliability work first |
+| `INITIATIVE_CHILD` | initiative child not found locally or in the registry | fix the ID or publish the repository |
+| `EXCEPTION_UNKNOWN` / `FITNESS_UNKNOWN` | unknown `exception_to` ID / fitness check ID | fix the reference |
+| `MEMORY_SOURCE` | memory fact without a source, or with an unapproved one | add `[src: ID]` of an approved document |
+| `ADAPTER_DRIFT` | tool skill folders out of sync | `stratum sync` |

@@ -1,0 +1,40 @@
+---
+title: Pull requests and CI
+---
+
+# Pull requests and CI
+
+## Branches and PR text
+
+```bash
+git checkout -b $(stratum pr branch PAY-WI-0042)       # e.g. bugfix/PAY-WI-0042-fix-500-on-checkout
+stratum pr body PAY-WI-0042 --out pr.md
+gh pr create --draft --title "$(stratum pr title PAY-WI-0042)" --body-file pr.md
+```
+
+The generated body contains the request, the traceability chain, documents in the change with their approval state,
+kind-specific evidence (reproduction, baseline/target, packages...), acceptance criteria, validations, the scope and
+dependency checks, and a reviewer checklist.
+
+## What CI checks (`.github/workflows/stratum.yml`)
+
+| Step | Command | Fails when (enforce mode) |
+|---|---|---|
+| Invariants | `stratum lint --ci --base origin/<base>` | any lint error, including a rewritten approval log |
+| Generated views | `stratum status --check --ci` | STATUS.md out of date (skipped when `commit_generated = false`) |
+| Scope | `stratum scope <ID> --base ...` | files outside the approved scope |
+| Dependencies | `stratum deps check --item <ID>` | undeclared, denied or radar-`hold` packages |
+| Contracts | `stratum contracts check --item <ID>` | breaking changes without `breaking_change: true` + approved CR |
+| Architecture | `stratum fitness run --ci` | any configured fitness function fails |
+
+The work item ID is read from the branch name (`WI-NNNN` or `TASK-NNNN`, optionally namespaced).
+
+## PR-comment approvals (`.github/workflows/stratum-approve.yml`)
+
+Comment `/stratum approve <IDs> [--packet]`. The workflow checks write access, refuses fork PRs, runs the CLI from the
+**base** branch against the PR's documents, applies `[approval]` rules and groups, commits the record and replies.
+
+## Warn vs enforce
+
+`[ci] mode = "warn"` reports problems without failing (adoption phase). `mode = "enforce"` fails the build. Organisations
+usually lock `ci.mode = "enforce"` in `org.toml`.

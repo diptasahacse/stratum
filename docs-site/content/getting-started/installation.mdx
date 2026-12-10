@@ -1,0 +1,70 @@
+---
+title: Installation
+---
+
+import { Callout, Steps } from 'nextra/components'
+
+# Installation
+
+Stratum needs **Python 3.9+** and **git**. Nothing else: the engine is a single standard-library Python file.
+
+<Steps>
+### Get Stratum
+
+Clone or download the Stratum repository (the one containing `install.py` and `kit/`), or skip this step with the
+[one-liner](/install#one-liner-no-clone-needed). Using Claude Code, Codex, Copilot CLI or Gemini CLI? The
+[plugin or extension](/install) installs Stratum from inside the tool instead.
+
+### Preview, then install into your repository
+
+```bash
+python3 install.py /path/to/repo --dry-run          # what would be created or changed
+python3 install.py /path/to/repo --tools auto --ci github --hooks
+```
+
+| Option | Effect |
+|---|---|
+| `--tools` | `auto` (default: tools found in the repo and on PATH), `all`, or ids such as `claude,codex,commandcode,gemini,cursor,copilot,opencode` - see [tool profiles](/reference/tools) |
+| `--ci github` | adds `.github/workflows/stratum.yml` (checks) and `stratum-approve.yml` (PR-comment approvals) |
+| `--ci gitlab` | prints the GitLab job to merge into `.gitlab-ci.yml` |
+| `--hooks` | git pre-commit hook that runs `stratum lint --ci` and refreshes STATUS.md |
+| `--dry-run` | prints the plan and changes nothing |
+| `--global-skill` | puts the `stratum-setup` skill into your user-level skill folders, for "set up Stratum here" in any repo |
+
+### What the installer did
+
+- copied `.stratum/` (engine, config, templates, skills, agent roles, adapters, memory)
+- added a Stratum block to `AGENTS.md`, keeping anything you already had there
+- wired the chosen tools: skills (`.agents/skills`, plus `.claude/skills` or `.kiro/skills`), subagents
+  (`.claude/agents`, `.codex/agents`, `.commandcode/agents`, `.github/agents`), pointers (`CLAUDE.md`,
+  `.github/copilot-instructions.md`, Gemini `context.fileName`), the MCP server and agent-side hooks
+- created the `docs/` tree, a draft constitution (`CON-0001`), `STATUS.md`, and `.gitattributes` (union merge for the approval log)
+
+Check it any time with `python3 .stratum/bin/stratum.py doctor`.
+
+### Talk to your agent
+
+Open your AI tool in the repository and say what you want, e.g. *"set up Stratum for this project"*.
+</Steps>
+
+<Callout type="info">
+  CI starts in **warn** mode: problems are reported but never block anyone. Switch to `[ci] mode = "enforce"` when the team is ready.
+</Callout>
+
+## A shorter command
+
+```bash
+alias stratum="python3 .stratum/bin/stratum.py"          # macOS / Linux
+doskey stratum=py .stratum\bin\stratum.py $*              # Windows (cmd)
+```
+
+## Upgrading
+
+```bash
+python3 install.py /path/to/repo --upgrade
+```
+
+The upgrade refreshes the engine, templates, skills, roles, adapters and `WORKFLOW.md`, then re-wires the enabled
+tools (`stratum sync`). It never touches your config,
+memory, approvals or documents. Templates you edited are backed up as `*.local-backup`. For many repositories, use
+`scripts/fleet-upgrade.sh` (one PR per repository).

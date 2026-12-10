@@ -1,0 +1,43 @@
+---
+title: Files and folders
+---
+
+# Files and folders
+
+```text
+AGENTS.md                          instructions for every AI agent (Stratum block between markers)
+CLAUDE.md                          pointer to AGENTS.md (Claude Code)
+.agents/skills/                    skills for every AGENTS.md agent (Codex, Cursor, Copilot, Gemini CLI, OpenCode, ...)
+.claude/  skills/ agents/ settings.json      Claude Code: skills, subagents, hooks
+.codex/   agents/*.toml config.toml hooks.json  Codex: subagents, MCP server, hooks
+.commandcode/  agents/ settings.json         Command Code: subagents, hooks
+.gemini/settings.json              Gemini CLI: context.fileName, MCP server, hooks
+.cursor/  mcp.json hooks.json      Cursor: MCP server, shell guard
+.github/copilot-instructions.md, .github/agents/, .vscode/mcp.json   GitHub Copilot
+.mcp.json                          MCP server (Claude Code, Command Code)
+opencode.json, .kiro/, .aider.conf.yml       OpenCode, Kiro, Aider
+STATUS.md                          generated project analytics
+.gitattributes                     union merge for the approval log
+.stratum/
+  bin/stratum.py                   the engine (standard-library Python)
+  config.toml                      configuration (may extend organisation policy)
+  WORKFLOW.md                      the full process
+  approvals.jsonl                  append-only human approvals (id, hash, by, at, channel)
+  tech-radar.toml                  adopt / trial / assess / hold
+  templates/                       one template per document type and kind
+  skills/                          Agent Skills (source of truth; copied to tool folders)
+  agents/                          role definitions (Claude subagents)
+  adapters/                        AGENTS/CLAUDE/Copilot/pointer blocks, enabled.json, git hook, CI, CODEOWNERS example
+  memory/
+    foundation.md  preferences.md  working.md  glossary.md
+    index.md  index/<domain>.md  inventory.md     (generated)
+    sessions/
+  ops/                             slo-actuals.json, fitness-results.json
+  publish/catalog.json             exported catalog (generated)
+docs/
+  00-governance/  10-vision/{goals,personas}  20-analysis/{studies,capabilities,requirements,nfr,risks}
+  30-architecture/{views,decisions,services,reliability}
+  40-delivery/{initiatives,work,tasks,validations}  questions/  changes/
+```
+
+Registry repositories additionally contain `catalog/*.json`, `config/org.toml`, `registry.json`, `CATALOG.md` and `DEPENDENCIES.md`.

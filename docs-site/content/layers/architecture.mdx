@@ -1,0 +1,51 @@
+---
+title: Architecture
+---
+
+# Layer 3: Architecture
+
+**Roles:** architect + critic · **Skills:** `stratum-architecture`, `stratum-decision`, `stratum-reliability`
+· **Documents:** `ARC`, `ADR`, `SVC`, `SLO`
+
+## Order of work
+
+1. **Overview** (`--kind overview`): C4 context and container diagrams as Mermaid, key flows (happy path and the main
+   failure path), cross-cutting concerns, and an **evolution path** to the 3-year scale with trigger metrics.
+2. **Decomposition ADR**: modular monolith, microservices or cell-based, decided on team autonomy, independent
+   scaling/deploy needs, data ownership and operational maturity.
+3. **Services** (`SVC`): responsibility, owned data (no shared tables), interfaces with contract files, dependencies
+   with timeout/retry/circuit breaker/fallback, consistency model, scaling, failure modes, observability, `code_paths`,
+   `provides` and `consumes`.
+4. **Data view** (`--kind data`): a consistency matrix per data set.
+5. **Security view** (`--kind security`): assets, trust boundaries, STRIDE threat model, controls, privacy.
+6. **Reliability**: SLOs per user-facing capability.
+7. **Technology selection**: one ADR per significant choice.
+
+## Consistency per data set
+
+| Data / operation | Consistency | Partition (CAP) | Else (PACELC) | Mechanism |
+|---|---|---|---|---|
+| payment capture | linearizable | consistency | consistency | single-leader DB + idempotency key + outbox |
+| cart contents | read-your-writes | availability | latency | per-user partition, leader reads after writes |
+| product view count | eventual | availability | latency | async counter, periodic merge |
+
+## Architecture Decision Records
+
+Every significant choice is an ADR with:
+
+- context, and **weighted decision drivers** traced to FRs and NFRs
+- at least two options, scored in a trade-off table
+- a recommendation, the trade-offs accepted, and consequences
+- **confirmation**: fitness functions (`[fitness] checks`), SLO dashboards, a review date
+- a **critic review**: the strongest argument against, missing options, hidden costs, failure scenarios
+
+Approved ADRs are immutable. A new decision supersedes the old one.
+
+## SLI, SLO, SLA
+
+- **SLI**: good events ÷ valid events, measured close to the user.
+- **SLO**: the internal target over a window, e.g. 99.95% over 28 days ≈ 20 minutes of error budget.
+- **SLA**: the external contract. It must be looser than the SLO (lint: `SLA_STRICTER_THAN_SLO`).
+- **Error budget policy**: burn-rate alerts and a feature freeze when the budget is exhausted. Stratum enforces the
+  freeze from imported actuals (`stratum slo import`).
+- Dependency math: three hard dependencies at 99.9% give about 99.7%. A service cannot beat its hard dependencies.

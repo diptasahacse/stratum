@@ -1,0 +1,68 @@
+---
+title: Documents and traceability
+---
+
+# Documents and traceability
+
+Every document is Markdown with a **flat** YAML frontmatter, so any language and tool can read it:
+
+```yaml
+---
+id: PAY-FR-0012              # [NAMESPACE-]PREFIX-NNNN
+type: requirement
+title: "Customer can pay with a saved card"
+status: draft
+version: 1.0.0
+owner: payments-team
+domain: payments
+priority: must
+traces: [PAY-CAP-0003]       # why this exists
+summary: "One line agents read in the index."
+---
+```
+
+Create documents with the CLI so the ID and the template are right:
+
+```bash
+stratum new requirement "Customer can pay with a saved card" --traces PAY-CAP-0003 --priority must
+stratum new work "Fix 500 on checkout" --kind bugfix --traces PAY-SVC-0002 --request "checkout e 500 error ashche"
+```
+
+## Traceability rules
+
+| Type | Must trace to at least one of |
+|---|---|
+| goal, persona | vision |
+| capability | goal |
+| requirement | capability |
+| nfr | vision, goal, capability |
+| architecture | requirement, nfr, capability, adr |
+| adr | goal, capability, requirement, nfr, analysis, architecture, change, work |
+| service | capability **and** adr |
+| slo | nfr **and** service |
+| task | (requirement, nfr, change or work) **and** (service, adr, architecture or work) |
+| work | depends on its [kind](/work/kinds) |
+
+See the full table in [Document types](/reference/document-types).
+
+## Navigating the graph
+
+```bash
+stratum trace PAY-WI-0042     # upstream: why it exists; downstream: what depends on it
+stratum impact PAY-ADR-0003   # everything affected by changing it, including other repositories
+stratum show PAY-TASK-0007    # status, approval, validations
+stratum search "saved card"   # full-text search (local + registry)
+```
+
+## Statuses
+
+| Types | Lifecycle |
+|---|---|
+| most | draft → proposed → **approved** → superseded / deprecated (or rejected) |
+| work, task, initiative | draft → proposed → **approved** → in-progress → in-review → done (or blocked / cancelled) |
+| change | draft → proposed → **approved** → implemented |
+| question | open → answered → closed |
+| risk | open → mitigating → accepted / closed |
+| validation | pending → final (verdict pass / fail) |
+
+Agents change statuses with `stratum propose` and `stratum mark`, and both check the preconditions. The approval statuses are human-only.

@@ -1,0 +1,75 @@
+---
+title: Install in any AI tool
+---
+
+import { Callout } from 'nextra/components'
+
+# Install in any AI tool
+
+Stratum lives **in the repository**, not in the tool: `AGENTS.md` is the contract, `.stratum/` holds the engine
+and the process, `docs/` holds the decisions. Any agent that can read files can follow it, and git + CI enforce
+it whoever wrote the change. What differs per tool is only how much extra wiring the tool supports.
+
+## Three ways in
+
+| Way | Best when | Command |
+|---|---|---|
+| **In-tool package** | you live in Claude Code, Codex, Copilot CLI or Gemini CLI | install the plugin / extension once, then say *"set up Stratum here"* in any repository |
+| **Setup skill** | any tool that supports Agent Skills (Command Code, Cursor, OpenCode, Windsurf, Kiro, ...) | `python3 install.py --global-skill` once, then say *"set up Stratum here"* |
+| **Installer** | scripts, CI, a fleet of repositories, or no AI tool at hand | `python3 install.py <repo> --tools auto` (or the one-liner below) |
+
+All three run the same installer, so the result is identical. The installer previews first with `--dry-run`, touches
+no source code, and `--tools auto` wires the tools it finds in the repository (`.claude/`, `.codex/`, `.cursor/`, ...)
+and on `PATH` (`claude`, `codex`, `gemini`, `copilot`, ...).
+
+### One-liner (no clone needed)
+
+```bash
+# macOS / Linux / Git Bash
+curl -fsSL https://raw.githubusercontent.com/diptasahacse/stratum/main/get-stratum.py | python3 - . --tools auto
+```
+
+```powershell
+# Windows PowerShell
+irm https://raw.githubusercontent.com/diptasahacse/stratum/main/get-stratum.py -OutFile get-stratum.py
+py get-stratum.py . --tools auto
+```
+
+`get-stratum.py` downloads the repository archive and runs `install.py` with your arguments. Offline or air-gapped:
+`python3 get-stratum.py --source path/to/stratum-or-zip . --tools auto`.
+
+<Callout type="info">
+  Stratum is published at [github.com/diptasahacse/stratum](https://github.com/diptasahacse/stratum). Publishing your
+  own fork? Point every package at it with `python3 scripts/build_integrations.py --repo <owner>/<name>` (see
+  [Publishing](/install/publishing)).
+</Callout>
+
+## What each tool gets
+
+| Tool | Contract | Skills | Subagents | MCP server | Agent-side hooks | In-tool package |
+|---|---|---|---|---|---|---|
+| [Claude Code](/install/claude-code) | `CLAUDE.md` → `AGENTS.md` | ✓ | ✓ | ✓ | guard, session, prompt routing | plugin |
+| [OpenAI Codex](/install/codex) | `AGENTS.md` | ✓ | ✓ (TOML) | ✓ | guard, session, prompt routing | plugin |
+| [Command Code](/install/command-code) | `AGENTS.md` | ✓ | ✓ | ✓ | guard, session | setup skill |
+| [Gemini CLI](/install/gemini-cli) | `AGENTS.md` via `context.fileName` | ✓ | – | ✓ | guard, session | extension |
+| [GitHub Copilot](/install/copilot) | `AGENTS.md` + instructions file | ✓ | ✓ (custom agents) | ✓ (VS Code) | – (git + CI) | plugin (CLI) |
+| [Cursor](/install/cursor) | `AGENTS.md` | ✓ | – | ✓ | shell guard | setup skill |
+| [OpenCode](/install/more-tools#opencode) | `AGENTS.md` | ✓ | – | ✓ | – | setup skill |
+| [Kiro](/install/more-tools#kiro) | `AGENTS.md` | ✓ | – | ✓ | – | setup skill |
+| [Windsurf, Cline](/install/more-tools) | `AGENTS.md` | ✓ | – | paste (global config) | – | setup skill |
+| [Aider](/install/more-tools#aider) | `read: AGENTS.md` | – | – | – | – | installer |
+| Amp, Antigravity, Zed, Warp, Junie, Roo/Kilo Code, goose, Devin, Jules, Factory... | `AGENTS.md` | ✓ where supported | – | paste | – | installer / setup skill |
+| [Anything else](/install/any-tool) | custom pointer | custom folder | – | `stratum mcp-config` | – | `stratum prompt` |
+
+Every row also gets the [git pre-commit hook and CI](/install/enforcement): they enforce the same rules for every tool
+and every human. The generated [tool profile reference](/reference/tools) lists exactly which files each tool id writes.
+
+## After installing
+
+```bash
+python3 .stratum/bin/stratum.py doctor          # engine, git hook, CI, CODEOWNERS, every wired tool
+python3 .stratum/bin/stratum.py tools list      # what is wired, what was detected
+python3 .stratum/bin/stratum.py tools add codex # wire one more tool later (remove works the same way)
+```
+
+Then just talk to your agent - in English, Bangla or both. It runs onboarding and asks you to approve the constitution.

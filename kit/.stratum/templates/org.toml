@@ -1,0 +1,60 @@
+# =====================================================================================
+# Organisation-wide Stratum policy (lives in the registry repository: config/org.toml)
+# Every service repository inherits it with, in its .stratum/config.toml:
+#     extends = ["registry:config/org.toml"]
+#     [federation]
+#     registry_path = "../stratum-registry"     # where CI / developers check out the registry
+# Keys listed in [policy] locked cannot be changed by a repository (lint: POLICY_OVERRIDE).
+# =====================================================================================
+
+[policy]
+locked = ["approval.require_approved_upstream", "approval.channels", "approval.separation_of_duties",
+          "approval.rules", "approval.groups", "dependencies.require_declaration", "project.require_namespace",
+          "nfr.required_categories", "contracts.require_cr_for_breaking"]
+
+[project]
+require_namespace = true        # every repository/team has its own ID namespace (PAY-, CAT-, ...)
+commit_generated = false        # STATUS.md and indexes are built by CI, not committed (no merge conflicts)
+
+[ci]
+mode = "enforce"
+
+[approval]
+channels = ["pr"]               # approvals only through reviewed pull requests
+separation_of_duties = true     # the author/implementer of a document cannot approve it
+sla_days = 3
+# Risk-based routing: the first matching rule decides approver groups, quorum and comment period.
+# match keys: type, kind, level, domain, tier_min, exception (true = has exception_to).
+rules = [
+  { match = { exception = true }, groups = ["arb"], quorum = 2 },
+  { match = { type = "adr", level = "enterprise" }, groups = ["arb"], quorum = 2, min_proposed_days = 5 },
+  { match = { type = ["vision", "goal"], level = "enterprise" }, groups = ["product", "arb"], quorum = 2 },
+  { match = { type = "work", kind = "security" }, groups = ["security"], quorum = 1 },
+  { match = { tier_min = 3 }, groups = ["arb"], quorum = 1 },
+  { match = { domain = "payments" }, groups = ["payments-leads"], quorum = 1 },
+  { match = { domain = "catalog" }, groups = ["catalog-leads"], quorum = 1 },
+]
+
+
+# Who may approve. Logins as used by your git host. Delegations cover holidays.
+[approval.groups]
+arb = ["chief-architect", "principal-a", "principal-b"]
+product = ["vp-product", "pm-lead"]
+payments-leads = ["pay-lead-1", "pay-lead-2"]
+catalog-leads = ["cat-lead-1"]
+security = ["ciso", "appsec-lead"]
+
+[approval.delegations]
+# "chief-architect" = { to = "principal-a", until = "2026-12-31" }
+
+[radar]
+file = "registry:tech-radar.toml"
+unlisted = "warn"               # warn | error | ignore
+
+[contracts]
+require_cr_for_breaking = true
+
+[contracts.checkers]
+# openapi = "oasdiff breaking {base} {head} --fail-on ERR"
+# proto = "buf breaking {head} --against {base}"
+# asyncapi = "asyncapi diff {base} {head} --type breaking"

@@ -1,0 +1,85 @@
+---
+title: Registry and federation
+---
+
+# Registry and federation
+
+```mermaid
+flowchart LR
+  subgraph Registry repository
+    ORG[config/org.toml]
+    RADAR[tech-radar.toml]
+    ED[docs: enterprise vision, domains, platform ADRs, initiatives]
+    CAT[catalog/*.json] --> BUILD[stratum registry build] --> REG[registry.json, CATALOG.md, DEPENDENCIES.md]
+  end
+  subgraph Service repositories
+    P[PAY repo] -- stratum publish --> CAT
+    C[CAT repo] -- stratum publish --> CAT
+  end
+  REG -. resolves cross-repo traces, graph, search, impact .-> P
+  REG -.-> C
+  ORG -. extends .-> P
+  ORG -. extends .-> C
+```
+
+## Set up the registry
+
+```bash
+python3 install.py ../stratum-registry --tools all --ci github
+cd ../stratum-registry && python3 .stratum/bin/stratum.py registry init    # catalog/, config/org.toml, tech-radar.toml
+```
+
+## Connect a service repository
+
+```toml
+# .stratum/config.toml (first line)
+extends = ["registry:config/org.toml"]
+
+[project]
+namespace = "PAY"
+
+[federation]
+registry_path = "../stratum-registry"    # where developers and CI check out the registry
+repo = "payments"
+```
+
+## Publish and build
+
+```bash
+stratum publish --to-registry      # in a service repository: writes catalog/PAY.json into the registry checkout
+stratum registry build             # in the registry: registry.json, CATALOG.md, DEPENDENCIES.md
+```
+
+The `publish` job in the generated GitHub workflow does this automatically after merges. It needs
+`vars.STRATUM_REGISTRY_REPO` and `secrets.STRATUM_REGISTRY_TOKEN`.
+
+`registry build` reports problems: duplicate IDs across repositories, traces to unknown IDs, and APIs that are consumed
+but provided by nobody.
+
+## Services, graph and contracts
+
+```yaml
+# service frontmatter
+provides: [api:payments-v1, event:PaymentCaptured]
+consumes: [api:catalog-v2]
+contracts: [services/payments/openapi.json]
+code_paths: [services/payments/**]
+```
+
+```bash
+stratum graph PAY-SVC-0003                 # provides / consumes with counterparties
+stratum graph api:catalog-v2               # providers and consumers
+stratum graph --format mermaid --domain payments
+stratum impact PAY-SVC-0003                # includes documents in other repositories and API consumers
+stratum catalog export --out catalog-info.yaml   # Backstage Components and APIs
+stratum contracts check --item PAY-WI-0042       # breaking changes need breaking_change: true + approved CR
+```
+
+Built-in contract checking covers OpenAPI in JSON: removed paths, operations and 2xx responses, and new required
+parameters or request fields. For YAML OpenAPI, AsyncAPI, protobuf and GraphQL, configure checkers:
+
+```toml
+[contracts.checkers]
+openapi = "oasdiff breaking {base} {head} --fail-on ERR"
+proto = "buf breaking {head} --against {base}"
+```

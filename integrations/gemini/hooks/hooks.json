@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "name": "stratum-context",
+            "type": "command",
+            "command": "python3 \"${extensionPath}/scripts/stratum_hook.py\" session-start --agent gemini || python \"${extensionPath}/scripts/stratum_hook.py\" session-start --agent gemini || py -3 \"${extensionPath}/scripts/stratum_hook.py\" session-start --agent gemini || exit 0",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace|run_shell_command",
+        "hooks": [
+          {
+            "name": "stratum-guard",
+            "type": "command",
+            "command": "python3 \"${extensionPath}/scripts/stratum_hook.py\" guard --agent gemini || python \"${extensionPath}/scripts/stratum_hook.py\" guard --agent gemini || py -3 \"${extensionPath}/scripts/stratum_hook.py\" guard --agent gemini || exit 0",
+            "timeout": 15000
+          }
+        ]
+      }
+    ]
+  }
+}

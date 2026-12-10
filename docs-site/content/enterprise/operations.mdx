@@ -1,0 +1,61 @@
+---
+title: Operations and measurement
+---
+
+# Operations and measurement
+
+## SLO actuals and error-budget freeze
+
+Export SLO results from your monitoring (Prometheus, Datadog, Cloud Monitoring…) into this shape and import them, e.g. daily from CI:
+
+```json
+[
+  { "slo": "PAY-SLO-0001", "actual": 99.81, "budget_remaining": -0.2, "window": "28d", "as_of": "2026-12-11T00:00:00Z" }
+]
+```
+
+```bash
+stratum slo import slo-actuals.json
+```
+
+- STATUS shows objective vs actual and the remaining budget per SLO.
+- `budget_remaining <= 0` freezes **feature** work for the services the SLO belongs to: it cannot be proposed or approved
+  (`BUDGET_FREEZE`). Bugfix, hotfix and improvement work continue.
+
+## Initiatives
+
+An epic across repositories is an `initiative` (`INIT`), usually in the registry:
+
+```bash
+stratum new initiative "Checkout v2 everywhere" --traces ORG-GOAL-0002
+# children: [PAY-WI-0012, CAT-WI-0034]   repos: [payments, catalog]
+stratum initiative status ORG-INIT-0001
+```
+
+Work items in each repository trace the initiative. The registry's DEPENDENCIES.md shows progress and missing children.
+
+## Audit evidence
+
+```bash
+stratum audit export --since 2026-10-01 --out audit-q4.md      # or --format json
+```
+
+Every approval, with who approved, when, through which channel, the content hash, and whether it is still valid. For
+delivered work it adds the spec and code validations (verdict, validator, commit) and the PR.
+
+## Metrics
+
+```bash
+stratum metrics
+```
+
+| Metric | Meaning |
+|---|---|
+| approval lead time | days from `proposed_at` to the first approval (median, p90) |
+| work cycle time | days from approval to `done_at` (median, p90) |
+| spec / code first-pass rate | items whose first validation passed: agent quality |
+| rework | items needing more than one code validation |
+| escaped defects | bugfix/hotfix items with `caused_by` per delivered item |
+| done by kind | throughput per kind of work |
+
+STATUS includes the same numbers in *Delivery metrics*.

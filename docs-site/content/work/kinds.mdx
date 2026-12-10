@@ -1,0 +1,44 @@
+---
+title: Kinds of work
+---
+
+# Kinds of work
+
+| Kind | Before code | Evidence the validator demands | Tier / checkpoints |
+|---|---|---|---|
+| **feature** | FRs with acceptance criteria (new, or a CR to existing ones); ADR if the architecture changes | a passing test per acceptance criterion | 2 / 2 |
+| **bugfix** | reproduction steps, a failing test, root cause, the violated FR/behaviour | the regression test failed before and passes after | 1 / 1 |
+| **improvement** | "behaviour preserved" statement; characterization tests where coverage is missing | pre-existing tests pass unchanged; the improvement is measured | 1 / 1 |
+| **dependency** | packages old → new, changelog review, CVEs, licence, rollback; `major: true` needs an ADR | build and tests pass, lockfile regenerated, `deps check` passes | 1 / 1 |
+| **performance** | measured `baseline` + `target` from an NFR/SLO, hypothesis, measurement method | before/after with the same method; no other budget regresses | 2 / 1 |
+| **security** | vulnerability, severity, fix of the whole bug class | exploit test fails after the fix; scan clean; detection added | 1 / 1 |
+| **migration** | expand → migrate → contract plan, rollback, backup, dry run | dry-run output, rollback rehearsed | 2 / 2 |
+| **infra** | change, environments, rollback; matches deployment view and ADRs | plan/apply output or pipeline run | 1 / 1 |
+| **hotfix** | incident, smallest safe fix; `postmortem_due` set automatically | regression test; approved postmortem by the due date (`POSTMORTEM_OVERDUE`) | 1 / 1 |
+| **docs** | — | lint passes | 0 / 1 |
+
+The authoritative, generated table is in [Reference → Work kinds](/reference/work-kinds).
+
+## Special rules
+
+- **Dependencies**: only packages listed in `packages:` may be added or upgraded. The tech radar rejects `hold` packages
+  and requires an ADR for `trial`/`assess` ones.
+- **Optimisation**: no baseline, no approval. Measure → hypothesise → change one thing → measure again with the same method.
+- **Bugs without a spec**: if no document says what should happen, that is a spec gap. It becomes a question, and the FR is
+  updated through a change request.
+- **Feature freeze**: when a service's SLO error budget is exhausted, feature work for it cannot be proposed or approved
+  (`BUDGET_FREEZE`). Bugfix and reliability work continue.
+
+## Your own kinds
+
+```toml
+[work.kinds.experiment]
+tier = 1
+checkpoints = 1
+traces = [["goal", "requirement"]]
+sections = ["Hypothesis", "Success metric", "Acceptance criteria"]
+fields = ["metric"]
+evidence = ["Experiment results attached"]
+```
+
+Then add `.stratum/templates/work-experiment.md` with `## Request` and those sections.

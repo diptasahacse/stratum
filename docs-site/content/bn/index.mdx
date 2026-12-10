@@ -1,0 +1,63 @@
+---
+title: বাংলা গাইড
+---
+
+import { Callout, Steps } from 'nextra/components'
+
+# Stratum বাংলা গাইড
+
+Stratum হলো একটা **documentation-first, approval-gated agentic workflow**। এটা দিয়ে AI agent ছোট project থেকে
+শুরু করে বিশাল enterprise system পর্যন্ত শৃঙ্খলা মেনে বানাতে পারে। যেকোনো AI tool-এ চলে: Claude Code, Codex, Cursor,
+Copilot, Gemini CLI এবং আরও অনেক।
+
+## মূল ধারণা
+
+- **Document-ই সত্যের উৎস।** আগে vision, analysis, architecture আর plan লেখা হয়, তারপর code।
+- **কিছুই আন্দাজে না।** না জানলে agent প্রশ্ন (Q) তৈরি করে আর কাজ থামায়।
+- **Agent প্রস্তাব দেয়, মানুষ সিদ্ধান্ত নেয়।** Approve শুধু মানুষ করে: terminal-এ `stratum approve`, বা PR-এ `/stratum approve`।
+- **Approve হলে জমে যায়।** পরে চুপচাপ বদলালে content hash মেলে না, lint ধরে ফেলে।
+- **Command মনে রাখতে হবে না।** বাংলা, English বা মিশিয়ে স্বাভাবিকভাবে কথা বললেই agent বুঝে নেয়।
+
+<Steps>
+### Install
+
+```bash
+python3 install.py <আপনার-repo> --tools all --ci github --hooks
+```
+
+আপনার code-এ হাত পড়ে না। CI শুরুতে "warn" mode-এ থাকে, তাই কারো কাজ আটকায় না।
+
+### Agent-এর সাথে কথা বলুন
+
+AI tool খুলে বলুন: "এই project-এ Stratum setup করো"। Agent ভাষা, কে approve করবে, কতটা স্বাধীনতা পাবে,
+এসব জিজ্ঞেস করে নেবে।
+
+### Approve করুন
+
+```bash
+python3 .stratum/bin/stratum.py approve CON-0001
+```
+
+### অবস্থা দেখুন
+
+```bash
+python3 .stratum/bin/stratum.py next      # এখন কী করতে হবে
+python3 .stratum/bin/stratum.py status    # STATUS.md: gate, approval-এর অপেক্ষা, coverage, metrics
+```
+</Steps>
+
+## Layer-গুলো
+
+| Layer | কী হয় |
+|---|---|
+| 0 Governance | Project-এর নিয়ম (constitution) |
+| 1 Vision | কী আর কেন বানাব, কাদের জন্য, সফলতা কীভাবে মাপব |
+| 2 Analysis | বাস্তবে কীভাবে সম্ভব: domain, feasibility, capacity, FR, NFR |
+| 3 Architecture | Service, data consistency (CAP/PACELC), SLO/SLA/SLI, ADR-এ প্রতিটা decision আর trade-off |
+| 4 Planning | ঠিক কী কাজ, কোন scope-এ |
+| 5 Implementation | Code, আলাদা validator দিয়ে আগে আর পরে যাচাই |
+
+<Callout type="info">
+  প্রতিটা document `traces` দিয়ে তার উপরের document-এর সাথে যুক্ত। `stratum trace <ID>` চালালে code থেকে vision পর্যন্ত
+  পুরো chain দেখা যায়, অর্থাৎ প্রতিটা decision কেন নেওয়া হয়েছিল।
+</Callout>

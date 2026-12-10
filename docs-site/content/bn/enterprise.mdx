@@ -1,0 +1,27 @@
+---
+title: বিশাল সংস্থার জন্য
+---
+
+# বিশাল সংস্থার জন্য (হাজার service, শত শত team)
+
+| সমস্যা | Stratum-এর সমাধান |
+|---|---|
+| Org-এর vision, domain, platform decision কোথাও এক জায়গায় নেই | **Registry repo**: enterprise document, org policy, tech radar, service catalog |
+| প্রতিটা repo-তে নিয়ম আলাদা | `extends = ["registry:config/org.toml"]`। `locked` key কোনো repo বদলাতে পারে না |
+| দুই team একসাথে একই ID বানায় | **Namespace** (PAY-FR-0045), `stratum renumber --fix-duplicates` |
+| প্রতিটা PR-এ conflict | Approval log-এ union merge, generated file commit হয় না |
+| অন্য repo-র document-এ trace করা যায় না | `stratum publish` → `stratum registry build`। এরপর trace resolve হয় |
+| API বদলালে অজান্তে ৪০টা consumer ভাঙে | `provides`/`consumes`, `stratum graph`, `stratum impact`, `stratum contracts check` |
+| হাজার হাজার document agent-এর context-এ ধরে না | Domain অনুযায়ী index, `stratum search`, MCP |
+| একজন approver যথেষ্ট না | Rule অনুযায়ী group, quorum, separation of duties, RFC period, delegation, SLA |
+| Architecture-এর নিয়ম শুধু লেখায় থাকে | Fitness function আর tech radar, CI-তে enforce হয় |
+| SLO শুধু document-এ, বাস্তবের সাথে মেলে না | `stratum slo import`। Budget শেষ হলে feature কাজ আটকে যায় |
+| অনেক repo জুড়ে একটা কাজ | Initiative (INIT) |
+| Auditor জানতে চায় কে কী approve করেছে | `stratum audit export` |
+| Agent-এর কাজের মান মাপা হয় না | `stratum metrics` |
+| ৩০০টা repo-তে upgrade | `scripts/fleet-upgrade.sh` |
+
+২০,০০০ document-এ `lint`, `status` আর `search` প্রতিটা প্রায় ৫-৬ সেকেন্ডে চলে।
+
+**সৎ কথা:** Stratum platform engineering, SRE বা team গঠনের জায়গা নেয় না। এর কাজ হলো এত বড় পরিসরেও decision,
+traceability আর approval সুসংগত রাখা, যাতে অনেক মানুষ আর agent একসাথে নিরাপদে কাজ করতে পারে।

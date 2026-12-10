@@ -1,0 +1,44 @@
+---
+title: যেকোনো কাজ থেকে PR
+---
+
+# যেকোনো কাজ থেকে PR
+
+User যা-ই বলুক, যেমন "checkout-এ 500 error আসছে", "lodash upgrade করো", "order service ধীর", "এই module refactor করো",
+agent সেটাকে একটা **work item (WI)** বানায়। তারপর তার ধরন (kind) আর tier ঠিক করে।
+
+```mermaid
+flowchart LR
+  A[Request] --> B[ধরন আর tier] --> C[Context পড়া] --> D[শুধু অজানা প্রশ্ন] --> E[Spec packet]
+  E --> F{{Checkpoint 1: approve}} --> G[Spec validation] --> H[Code] --> I[Code validation] --> J{{Checkpoint 2: PR merge}}
+```
+
+| ধরন | Code-এর আগে লাগবে | Validator যে প্রমাণ চাইবে |
+|---|---|---|
+| feature | FR, acceptance criteria, দরকার হলে ADR | প্রতিটা criterion-এর test |
+| bugfix | reproduce করার ধাপ, root cause | আগে fail করা test এখন pass করে |
+| improvement | behaviour বদলাবে না, এটা লেখা | পুরনো test না বদলে pass |
+| dependency | package তালিকা, changelog, CVE, license | build, test, `deps check` |
+| performance | মাপা baseline আর target | একই পদ্ধতিতে আগে-পরের মাপ |
+| security | vulnerability, severity | exploit test fix-এর পর fail করে |
+| migration | plan, rollback, backup, dry run | dry-run output |
+| infra | change, environment, rollback | plan/apply output |
+| hotfix | আগে fix, নির্দিষ্ট দিনের মধ্যে postmortem | regression test, postmortem |
+| docs | — | lint |
+
+## CI যা আটকায়
+
+- Approve হওয়া scope-এর বাইরে file বদলানো (`stratum scope`)
+- `packages:`-এ লেখা নেই এমন package, বা tech radar-এ `hold` করা package (`stratum deps check`)
+- Approved CR ছাড়া API ভাঙা (`stratum contracts check`)
+- Architecture-এর নিয়ম ভাঙা (`stratum fitness run`)
+- আগের approval-এর record বদলানো (`stratum lint --base`)
+
+## PR-এ approve
+
+```text
+/stratum approve PAY-WI-0042 --packet
+```
+
+GitHub workflow দেখে নেয় comment যে করেছে তার write access আছে কিনা। তারপর base branch-এর নিয়ম মেনে approval record
+commit করে।

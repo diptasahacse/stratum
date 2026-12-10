@@ -1,0 +1,20 @@
+---
+title: Cursor
+---
+
+# Cursor (editor, CLI, cloud agents)
+
+Cursor reads `AGENTS.md` and skills from `.agents/skills/` (and `.cursor/skills/`, `.claude/skills/`). The `cursor`
+tool id adds:
+
+```bash
+python3 install.py /path/to/repo --tools cursor      # or: stratum tools add cursor
+```
+
+| File | What |
+|---|---|
+| `.cursor/mcp.json` | the `stratum` MCP server |
+| `.cursor/hooks.json` | `beforeShellExecution` guard: no `stratum approve`, no writes to the approval log, no `--no-verify` |
+
+Stratum wires Cursor's `beforeShellExecution` hook only; for file edits it relies on the git pre-commit hook and CI. For every repository: `python3 install.py --global-skill` puts `stratum-setup` in `~/.agents/skills/`,
+which Cursor reads.

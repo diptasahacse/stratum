@@ -1,0 +1,42 @@
+---
+title: Implementation
+---
+
+# Layer 5: Implementation
+
+**Roles:** implementer, validator · **Skills:** `stratum-implement`, `stratum-validate` · **Documents:** `VAL`
+
+```mermaid
+sequenceDiagram
+  participant H as Human
+  participant V as Validator (fresh context)
+  participant I as Implementer
+  H->>H: stratum approve ID
+  V->>V: stratum validation ID --kind spec  (pass/fail + evidence)
+  I->>I: stratum mark ID in-progress
+  I->>I: tests first → code → scope / deps / contracts / lint
+  I->>I: stratum mark ID in-review
+  V->>V: stratum validation ID --kind code  (runs tests, scope, deps; kind evidence)
+  I->>I: stratum mark ID done
+  H->>H: PR review and merge
+```
+
+## Validation is independent
+
+- Validations are tied to the **content hash** of the item. If the item changes, it must be validated again.
+- The validator must not be the `assignee` (`VALIDATOR_NOT_INDEPENDENT`). Prefer a different model.
+- Spec validation checks traceability, testable criteria, exact interfaces, consistency with ADRs and contracts, NFR
+  budgets, edge cases, security, and whether "two competent engineers would build the same thing".
+- Code validation **runs** things: tests, `stratum scope`, `stratum deps check`, contract diffs, benchmarks. It fills the
+  kind's evidence table, and never fixes code itself.
+
+## Change requests
+
+Approved documents change only through a change request:
+
+```bash
+stratum impact PAY-FR-0012                     # what is affected (other repositories too)
+stratum new change "Allow partial refunds" --affects PAY-FR-0012,PAY-SVC-0003 --traces PAY-Q-0007
+# approve the CR → edit/replace the affected documents → re-approve → stratum mark CR-x implemented
+stratum supersede PAY-ADR-0003 PAY-ADR-0011    # human: retire an ADR in favour of a new one
+```

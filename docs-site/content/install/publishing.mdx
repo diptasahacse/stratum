@@ -1,0 +1,47 @@
+---
+title: Publishing (maintainers)
+---
+
+# Publishing Stratum for your organisation
+
+The repository is its own marketplace for Claude Code, Codex and Copilot CLI, and contains the Gemini CLI extension.
+
+## 1. Set where it lives and build the packages
+
+```bash
+python3 scripts/build_integrations.py --repo diptasahacse/stratum
+```
+
+This regenerates everything that is installed from inside tools, from the kit:
+
+| Path | For |
+|---|---|
+| `integrations/plugin/` | Claude Code plugin (`.claude-plugin/plugin.json`, skills, subagents, hooks, icon) and Agent Plugins 1.0 manifest (`plugin.json`) for Codex and Copilot CLI |
+| `integrations/gemini/` | Gemini CLI extension (`gemini-extension.json`, skills, hooks, context file) |
+| `.claude-plugin/marketplace.json` | Claude Code marketplace (Copilot CLI reads it too) |
+| `.agents/plugins/marketplace.json` | Codex marketplace |
+| `get-stratum.py` | the `REPO` used by the one-liner |
+
+The `stratum-setup` skill inside each package carries `install.py` and the kit (zipped, so tools that scan skill
+folders recursively do not see the kit's own skills twice).
+
+## 2. Check before you push
+
+```bash
+python3 scripts/build_integrations.py --check     # packages match the kit
+python3 -m unittest discover -s tests             # engine, tools, packages
+claude plugin validate --strict ./integrations/plugin
+claude plugin validate .
+gemini extensions validate ./integrations/gemini
+```
+
+## 3. Release
+
+Bump `VERSION` in `kit/.stratum/bin/stratum.py`, rebuild, commit, tag `v<version>` and push. Users update with
+`claude plugin update stratum@stratum`, `codex plugin marketplace upgrade` (then `codex plugin add stratum@stratum`),
+re-running `copilot plugin install stratum@stratum`, `gemini extensions update stratum`, or `install.py --upgrade` for
+repositories. The setup skill notices when a
+repository's engine is older than the package and offers the upgrade.
+
+Repositories never change on their own: each upgrade is previewed and approved by a person, and for many
+repositories `scripts/fleet-upgrade.sh` opens one pull request per repository.

@@ -1,0 +1,41 @@
+---
+title: Gemini CLI
+---
+
+import { Callout } from 'nextra/components'
+
+# Gemini CLI
+
+## Option A: the Stratum extension
+
+```bash
+git clone https://github.com/diptasahacse/stratum
+gemini extensions install ./stratum/integrations/gemini       # or: gemini extensions link ...
+```
+
+Restart Gemini CLI. The extension brings the 16 skills, a context file, a `BeforeTool` guard and a `SessionStart`
+hook. In any repository say *"set up Stratum here"*: the `stratum-setup` skill installs with the tool id
+`gemini-extension`, which only writes `.gemini/settings.json` (`context.fileName` and the MCP server).
+
+## Option B: project files only
+
+```bash
+python3 install.py /path/to/repo --tools gemini      # or: stratum tools add gemini
+```
+
+`.gemini/settings.json` gets three things, merged with what is already there:
+
+```json
+{
+  "context": { "fileName": ["AGENTS.md", "GEMINI.md"] },
+  "mcpServers": { "stratum": { "command": "python3", "args": [".stratum/bin/stratum.py", "mcp"] } },
+  "hooks": { "SessionStart": ["..."], "BeforeTool": ["write_file|replace|run_shell_command guard"] }
+}
+```
+
+Skills come from `.agents/skills/`, which Gemini CLI reads as an alias of `.gemini/skills/`.
+
+<Callout type="info">
+  Gemini CLI asks you to trust a folder before it loads its hooks, skills and MCP servers. Hooks are on by default
+  from Gemini CLI 0.26.
+</Callout>

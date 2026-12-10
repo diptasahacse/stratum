@@ -1,0 +1,50 @@
+---
+title: Introduction
+---
+
+import { Callout, Cards } from 'nextra/components'
+
+# Stratum
+
+**Documentation-first, approval-gated agentic development, from a single repository to thousands of services, with any AI tool.**
+
+AI agents can write code quickly. Large systems fail for other reasons: decisions nobody wrote down, requirements
+somebody guessed, scope that grew quietly, dependencies nobody approved, contracts that broke consumers. Stratum gives
+agents the discipline of a strong engineering organisation, and lets a CLI and CI check that discipline instead of trusting
+the agent to remember it.
+
+```mermaid
+flowchart LR
+  V[Vision] --> A[Analysis] --> R[Architecture] --> P[Planning] --> I[Implementation]
+  I -. change requests .-> V
+  Q[Any request: feature, bug, upgrade, optimisation...] --> W[Work item] --> AP{{Human approval}} --> SV[Spec validation] --> C[Code] --> CV[Code validation] --> PR[Pull request]
+```
+
+## What you get
+
+- **Every layer documented, versioned and traceable**: vision, analysis (domain, feasibility, capacity), requirements and
+  NFRs, architecture with ADRs, services, consistency per data set, SLI/SLO/SLA, tasks. Each document says why it
+  exists (`traces`), and `stratum trace` walks from any work item back to the vision.
+- **Humans decide**: agents propose options with trade-offs, and only humans approve, in a terminal or on the pull request.
+  Approvals are hashed and append-only, so a silent edit breaks the build.
+- **No guessing**: unknowns become questions that block work. Code needs an approved, independently validated spec, and
+  must stay inside the approved scope and declared packages.
+- **Any request → PR**: features, bugs, refactors, package upgrades, optimisations, security fixes, migrations,
+  infra changes, hotfixes and docs, each with its own playbook and evidence.
+- **Natural conversation**: people talk normally in English, Bangla or a mix. The agent infers the intent; commands are optional.
+- **Any AI tool**: `AGENTS.md`, Agent Skills, and a standard-library Python CLI.
+- **Enterprise scale**: a registry, org policy inheritance, namespaces, cross-repo traceability, service graph, contract
+  checks, risk-based approvals, tech radar, fitness functions, SLO error-budget freezes, initiatives, audit and metrics.
+
+<Callout type="info">
+  New here? Start with [Installation](/getting-started/installation), then [First steps](/getting-started/first-steps).
+  Existing codebase? Read [Adopting an existing project](/getting-started/existing-project).
+</Callout>
+
+<Cards>
+  <Cards.Card title="Concepts" href="/concepts/principles" />
+  <Cards.Card title="Any request → PR" href="/work" />
+  <Cards.Card title="Enterprise scale" href="/enterprise" />
+  <Cards.Card title="CLI reference" href="/reference/cli" />
+  <Cards.Card title="বাংলা গাইড" href="/bn" />
+</Cards>

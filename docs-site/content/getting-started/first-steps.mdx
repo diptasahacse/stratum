@@ -1,0 +1,57 @@
+---
+title: First steps
+---
+
+import { Callout, Steps } from 'nextra/components'
+
+# First steps (new product)
+
+<Steps>
+### Onboarding
+
+Tell the agent *"set this project up"*. It asks up to five questions: discussion and document language, who approves
+what (terminal or PR), how much autonomy it gets, your decision style, and whether this is a new or existing codebase.
+It records your answers in `config.toml` (it shows you the diff first) and in `memory/preferences.md`.
+
+### Constitution
+
+The agent fills `docs/00-governance/CON-0001-*.md` (principles, approval policy, agent boundaries, engineering
+standards, compliance baseline) and proposes it. You review and approve:
+
+```bash
+stratum approve CON-0001
+```
+
+### Vision
+
+Talk about the product. The agent interviews you in rounds and writes `VIS`, `GOAL` and `PER` documents. It never invents
+users, goals or numbers: anything you don't know becomes an assumption plus a question.
+
+### Analysis
+
+Domain analysis (bounded contexts, events, ubiquitous language), feasibility, capacity estimation with formulas,
+capabilities, functional requirements with Given/When/Then acceptance criteria, and measurable NFRs.
+
+### Architecture
+
+C4 views, decomposition (ADR), services with owned data and contracts, a consistency matrix per data set,
+a STRIDE threat model, SLOs, and technology choices as ADRs with weighted trade-off tables, reviewed by a critic.
+
+### Planning and implementation
+
+Tasks or work items with exact scope → independent spec validation → test-first implementation → independent code
+validation → pull request.
+</Steps>
+
+## Watching progress
+
+```bash
+stratum next        # what to do now
+stratum status      # regenerates STATUS.md: gates, approvals, questions, coverage, metrics
+stratum gate        # exit criteria of every layer
+```
+
+<Callout>
+  Gate mode is **local** by default: a slice (one capability, one FR) can move on as soon as its own upstream documents are
+  approved. You do not have to finish all analysis before any architecture.
+</Callout>

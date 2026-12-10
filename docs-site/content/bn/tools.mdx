@@ -1,0 +1,80 @@
+---
+title: যেকোনো AI tool-এ Stratum
+---
+
+# যেকোনো AI tool-এ Stratum
+
+Stratum tool-এর ভেতরে থাকে না, থাকে **repository-র ভেতরে**: `AGENTS.md` হলো চুক্তি, `.stratum/`-এ engine আর
+process, `docs/`-এ সিদ্ধান্তগুলো। তাই যে agent file পড়তে পারে, সে-ই Stratum মানতে পারে। আর কে code লিখল তাতে কিছু
+যায় আসে না: git আর CI নিয়মগুলো সবার জন্য একইভাবে প্রয়োগ করে। Tool ভেদে পার্থক্য শুধু একটাই: tool নিজে কতটা extra
+wiring support করে।
+
+## তিনভাবে install করা যায়
+
+| উপায় | কখন | কী করতে হবে |
+|---|---|---|
+| **Plugin / extension** | Claude Code, Codex, Copilot CLI বা Gemini CLI | একবার plugin install করুন, তারপর যেকোনো repo-তে বলুন *"ei repo te Stratum setup koro"* |
+| **Setup skill** | যে tool Agent Skills চেনে (Command Code, Cursor, OpenCode, Windsurf, Kiro...) | একবার `python3 install.py --global-skill`, তারপর একই কথা বলুন |
+| **Installer** | script, CI, অনেক repo, বা হাতে কোনো AI tool নেই | `python3 install.py <repo> --tools auto` |
+
+তিনটা উপায়ই ভেতরে একই installer চালায়, তাই ফলও একই। Installer আগে `--dry-run` দিয়ে দেখায় কোন file তৈরি হবে
+বা বদলাবে, source code ছোঁয় না। `--tools auto` repo-তে (`.claude/`, `.codex/`, `.cursor/`...) আর PATH-এ
+(`claude`, `codex`, `gemini`...) যা পায়, সেগুলোই wire করে।
+
+Clone ছাড়া এক লাইনে:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/diptasahacse/stratum/main/get-stratum.py | python3 - . --tools auto
+```
+
+```powershell
+irm https://raw.githubusercontent.com/diptasahacse/stratum/main/get-stratum.py -OutFile get-stratum.py; py get-stratum.py . --tools auto
+```
+
+## Tool অনুযায়ী
+
+**Claude Code** (plugin সবচেয়ে ভালো):
+
+```text
+/plugin marketplace add diptasahacse/stratum
+/plugin install stratum@stratum
+```
+
+তারপর বলুন *"Stratum setup koro"*। Plugin-এর hook প্রতিটা session-এর শুরুতে project-এর অবস্থা জানিয়ে দেয়,
+আপনার কথা শুনে সঠিক skill বেছে নেয়, আর approval log edit বা `stratum approve` চালানোর মতো কাজ আটকে দেয়।
+
+**Codex**: `python3 install.py <repo> --tools codex`। এতে `.codex/agents/`-এ role, `.codex/config.toml`-এ MCP
+server আর `.codex/hooks.json`-এ hook বসে। Codex project-কে trust করার পরই এগুলো load করে, তাই একবার `/hooks`
+খুলে Stratum hook trust করুন। Plugin: `codex plugin marketplace add diptasahacse/stratum`, তারপর
+`codex plugin add stratum@stratum`।
+
+**Command Code**: `--tools commandcode`। এতে `.commandcode/agents/`-এ role, `.commandcode/settings.json`-এ hook
+আর `.mcp.json`-এ MCP server বসে। Skill `.agents/skills/` থেকে পড়ে। সব repo-র জন্য `install.py --global-skill`।
+
+**Gemini CLI**: `gemini extensions install ./stratum/integrations/gemini`, অথবা `--tools gemini`।
+`.gemini/settings.json`-এ AGENTS.md (`context.fileName`), MCP server আর hook বসে।
+
+**Copilot**: `--tools copilot`। এতে `.github/copilot-instructions.md`, `.github/agents/` আর `.vscode/mcp.json`
+বসে। CLI plugin: `copilot plugin marketplace add diptasahacse/stratum`, তারপর `copilot plugin install stratum@stratum`।
+
+**Cursor, OpenCode, Kiro, Windsurf, Cline, Aider, Amp, Zed...**: এরা `AGENTS.md` নিজে থেকেই পড়ে। যেখানে tool
+support করে, সেখানে `--tools <নাম>` MCP server বা skills folder যোগ করে।
+
+## অচেনা কোনো tool?
+
+| Tool যা পারে | যা করবেন |
+|---|---|
+| `AGENTS.md` পড়ে | কিছুই লাগবে না |
+| অন্য কোনো instruction file বা skills folder পড়ে | `stratum tools custom <নাম> --instructions FILE --skills DIR` |
+| MCP চেনে | `stratum mcp-config --absolute` চালিয়ে output paste করুন |
+| শুধু chat করতে পারে | `stratum prompt` চালিয়ে output প্রথম message হিসেবে দিন |
+
+## Install-এর পর
+
+```bash
+python3 .stratum/bin/stratum.py doctor       # সব ঠিক আছে কিনা: engine, git hook, CI, প্রতিটা tool
+python3 .stratum/bin/stratum.py tools list   # কোন tool wire করা আছে
+```
+
+মনে রাখবেন: approve, reject আর supersede শুধু মানুষ করবে, terminal-এ বা PR comment দিয়ে। Hook থাকুক বা না থাকুক,
+git hook আর CI প্রতিটা tool-এর জন্য একই নিয়ম প্রয়োগ করে।

@@ -1,0 +1,58 @@
+---
+title: Any request → PR
+---
+
+import { Steps } from 'nextra/components'
+
+# Any request → pull request
+
+Every change a person asks for becomes a **work item** (`WI`), whatever its size: a feature, a bug or error, a refactor,
+a package upgrade, an optimisation, a security fix, a migration, an infra/CI change, a production hotfix, or a docs change.
+The person only answers questions, approves, and reviews the PR.
+
+<Steps>
+### Intake and classification
+
+The request is captured **verbatim**. The agent chooses the [kind](/work/kinds) and proposes a tier (0-3), raising it when
+architecture, contracts, data shape, security or money are involved. With `autonomy.work_intake = "propose"` it
+confirms the kind and tier in one line.
+
+### Context
+
+The agent reads the index, the relevant FR/NFR/ADR/SVC documents, `stratum owner <paths>`, and the actual code, tests and
+contracts. Undocumented areas get a minimal retroactive service document first ("document on touch").
+
+### Clarify
+
+It asks only what the documents and code cannot answer, at most five questions, with options. Blocking unknowns
+become `Q` documents.
+
+### Spec packet
+
+```bash
+stratum new work "Fix 500 on checkout" --kind bugfix --traces PAY-SVC-0002 --request "checkout e 500 error ashche"
+```
+
+The agent fills the kind's sections, and adds new FRs, change requests for approved documents, and ADRs for
+architecture-level choices to `packet`. Tier 0-1 items carry their own `scope` (and `packages`). Tier 2-3 items get child tasks.
+Then: `stratum propose <all IDs>`.
+
+### Checkpoint 1: approval
+
+Branch: `git checkout -b $(stratum pr branch WI-x)`. With `autonomy.open_pr = "act"` the agent opens a **draft PR** with
+the documents, and you comment `/stratum approve WI-x --packet` (or approve in a terminal).
+
+### Spec validation → implement → code validation
+
+Independent validator, test-first implementation inside the scope, then independent code validation with the kind's evidence.
+
+### Checkpoint 2: review and merge
+
+`stratum pr body WI-x --out pr.md` writes the PR description: request, traceability, documents and approvals, evidence,
+validations, scope and dependency checks. You review and merge, and the agent runs `stratum mark WI-x done`.
+</Steps>
+
+## Stop rules
+
+The agent stops and asks when the scope must grow, a new package is needed, an approved document seems wrong, a test
+reveals unspecified behaviour, or a validation fails twice.

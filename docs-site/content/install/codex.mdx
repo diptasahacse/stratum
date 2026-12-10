@@ -1,0 +1,39 @@
+---
+title: OpenAI Codex
+---
+
+import { Callout } from 'nextra/components'
+
+# OpenAI Codex (CLI, IDE extension, app)
+
+Codex reads `AGENTS.md` and `.agents/skills/` natively, so the base install already works. The `codex` tool id adds
+Codex's own features:
+
+```bash
+python3 install.py /path/to/repo --tools codex      # or: stratum tools add codex
+```
+
+| File | What |
+|---|---|
+| `.codex/agents/stratum-*.toml` | the nine Stratum roles as custom agents (`name`, `description`, `developer_instructions`) |
+| `.codex/config.toml` | `[mcp_servers.stratum]` between `# stratum:begin/end` markers (your own settings are kept) |
+| `.codex/hooks.json` | `SessionStart` (project state), `UserPromptSubmit` (routing), `PreToolUse` on `Bash` and `apply_patch` (guard) |
+
+<Callout type="warning">
+  Codex loads a project's `.codex/` config, MCP servers and hooks only after you **trust the project**, and asks you to
+  review new hooks: open `/hooks` once and trust the Stratum hooks. Until then Codex still follows `AGENTS.md` and the
+  skills; git and CI still enforce.
+</Callout>
+
+## The plugin (skills in every repository)
+
+The same plugin folder that serves Claude Code carries a portable `plugin.json`, so Codex can install it:
+
+```bash
+codex plugin marketplace add diptasahacse/stratum
+codex plugin add stratum@stratum
+```
+
+It brings the 16 skills, including `stratum-setup`: in any repository say *"set up Stratum here"* and it installs
+with the tool id `codex`. The plugin carries skills only; hooks, subagents and the MCP server are the project files
+above, so they are reviewed and committed with the repository.

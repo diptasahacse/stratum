@@ -1,0 +1,35 @@
+---
+title: Configuration
+---
+
+# Configuration
+
+`.stratum/config.toml` overrides the [defaults](/reference/config-defaults) key by key. It may start with
+`extends = ["path.toml", "registry:config/org.toml"]` to inherit organisation policy (bases first, local file last).
+Python 3.11+ reads it with `tomllib`. On older Python a built-in reader is used, which supports everything except
+multi-line strings and arrays of tables (use inline tables instead).
+
+| Section | Key settings |
+|---|---|
+| `[project]` | `name`, `namespace`, `require_namespace`, `commit_generated`, `docs_root`, `status_file` |
+| `[language]` | `discussion` (`mirror`, `bn`, `en`, `bn-en`), `documents`, `keep_terms_in_english` |
+| `[autonomy]` | per area: `ask` / `propose` / `act` (vision, analysis, architecture, planning, work_intake, implementation, open_pr) |
+| `[approval]` | `required` types, `require_approved_upstream`, `channels`, `rules`, `separation_of_duties`, `sla_days`, `tier0_tasks_need_record` |
+| `[approval.groups]`, `[approval.delegations]`, `[approval.approvers]` | who may approve; temporary delegation; legacy per-type PR approvers |
+| `[policy]` | `locked`: dotted keys repositories may not change |
+| `[ci]` | `mode`: `warn` or `enforce` |
+| `[gates]` | `mode` (`local`/`global`) and the exit criteria per layer |
+| `[nfr]` | `required_categories`, `allowed_categories` |
+| `[work]` | `branch_pattern`; `[work.kinds.<kind>]` to tune or add kinds |
+| `[implementation]` | `always_allowed_paths`, `validator_must_differ_from_assignee`, `tier0_requires_spec_validation` |
+| `[dependencies]` | `require_declaration`, `denied` |
+| `[radar]` | `file` (may be `registry:...`), `unlisted` (`warn`/`error`/`ignore`) |
+| `[contracts]` | `patterns`, `require_cr_for_breaking`; `[contracts.checkers]` per contract type |
+| `[fitness]` | `checks` (`id`, `adr`, `run`, optional `timeout`), `timeout_seconds` |
+| `[ops]` | `slo_actuals` path, `freeze_features_when_budget_exhausted` |
+| `[federation]` | `registry_path`, `repo` |
+| `[index]` | `max_rows` before the index becomes hierarchical |
+| `[routing.signals]` | extra intent signals, e.g. `"work:bugfix" = ["ghapla", "glitch"]` |
+| `[adoption]` | `ignore` globs for adoption coverage |
+| `[lint]` | `placeholder_patterns` |
+| `[adapters.skills_dirs]` | where `stratum sync` copies skills per tool |

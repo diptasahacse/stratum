@@ -1,0 +1,30 @@
+---
+title: Skills
+---
+
+# Skills
+
+Skills follow the open **Agent Skills** format: a folder with a `SKILL.md` (name, description, instructions) plus optional
+references. The source of truth is `.stratum/skills/`. `stratum sync` copies the skills to each enabled tool's folder, and
+lint reports drift (`ADAPTER_DRIFT`).
+
+| Skill | Use when |
+|---|---|
+| `stratum-router` | every turn: infer what the conversation is about and route it |
+| `stratum-onboard` | setup, constitution, preferences, existing-codebase adoption |
+| `stratum-vision` | idea, problem, users, goals, success metrics |
+| `stratum-analysis` | domain, feasibility, compliance, journeys, capabilities, FRs |
+| `stratum-nfr` | measurable NFRs and capacity estimation (references: capacity estimation, quality attributes) |
+| `stratum-architecture` | views, decomposition, services, consistency, scale (references: CAP/PACELC, patterns, scale checklist) |
+| `stratum-decision` | ADRs, trade-offs, technology selection (reference: selection criteria) |
+| `stratum-reliability` | SLI/SLO/SLA, error budgets, DR (reference: SLO arithmetic) |
+| `stratum-planning` | task breakdown |
+| `stratum-work` | any change request → PR (reference: playbook per kind) |
+| `stratum-implement` | implementing approved, validated work |
+| `stratum-validate` | spec and code validation |
+| `stratum-change` | changing approved documents |
+| `stratum-memory` | memory, preferences, session hand-over |
+| `stratum-enterprise` | registry, org policy, approvals routing, catalog, contracts, radar, fitness, SLO freeze, initiatives, audit, fleet |
+
+Skills load through progressive disclosure: tools read only the name and description until a task matches, so 15 skills
+cost very little context.

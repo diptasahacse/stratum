@@ -1,0 +1,53 @@
+---
+title: A tool Stratum does not know
+---
+
+# A tool Stratum does not know
+
+Stratum does not depend on any tool, so a new or in-house agent works at one of four levels. Pick the highest the
+tool supports.
+
+| The tool can... | Do this |
+|---|---|
+| read `AGENTS.md` | nothing: the base install is enough |
+| read another instructions file or a skills folder | `stratum tools custom <name> --instructions FILE --skills DIR` |
+| talk to MCP servers | `stratum mcp-config [--format json\|vscode\|codex\|opencode] [--absolute]` and paste the entry |
+| only chat | `stratum prompt` and paste the output as the first message or system prompt |
+
+## Register a custom tool
+
+```bash
+python3 .stratum/bin/stratum.py tools custom acme \
+  --instructions ACME.md --skills .acme/skills \
+  --agents-dir .acme/agents --agents-format markdown \
+  --mcp-file .acme/mcp.json --mcp-format mcpServers
+```
+
+This adds `[adapters.custom.acme]` to `.stratum/config.toml` and wires it now; `stratum sync` keeps it current after
+upgrades, and `stratum doctor` checks it like any built-in tool. The same table can be written by hand:
+
+```toml
+[adapters.custom.acme]
+instructions = "ACME.md"        # gets a short pointer to AGENTS.md
+skills = ".acme/skills"
+agents_dir = ".acme/agents"     # agents_format = claude | codex | commandcode | copilot | markdown
+mcp_file = ".acme/mcp.json"     # mcp_format = mcpServers | vscode | codex | opencode
+```
+
+## Chat-only tools
+
+`stratum prompt` prints the Stratum contract plus the current project state, and asks the model to tell you the
+exact command to run whenever it needs one. You run it and paste the output back. Approvals still happen only in
+your terminal or as a PR comment.
+
+## Hooks for a tool with its own hook system
+
+Point a pre-tool hook at the engine; it reads the tool call as JSON on stdin and prints a JSON decision:
+
+```bash
+python3 .stratum/bin/stratum.py hook guard --agent claude < payload.json
+```
+
+`--agent` selects the response format: `claude` and `codex` (`hookSpecificOutput.permissionDecision`),
+`commandcode`, `gemini` (`decision`), `cursor` (`permission`). Use whichever matches your tool; the command always
+exits 0, so a failure never blocks the agent.

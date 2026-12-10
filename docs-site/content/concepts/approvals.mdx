@@ -1,0 +1,66 @@
+---
+title: Approvals
+---
+
+import { Callout } from 'nextra/components'
+
+# Approvals
+
+## The protocol
+
+1. The agent finishes a draft and runs `stratum check <ID>` until it reports no problems.
+2. `stratum propose <IDs>` sets `status: proposed` and `proposed_at`, and the agent gives you a short **decision brief**:
+   what it says, the trade-offs, the risks, and what approval unlocks.
+3. You discuss. The agent records significant points in the document's *Discussion log*.
+4. You approve through an allowed channel:
+
+```bash
+stratum approve PAY-ADR-0007                 # terminal - needs an interactive TTY
+stratum approve PAY-WI-0042 --packet         # the work item + its proposed FRs/ADRs/tasks, upstream first
+```
+
+or on the pull request, as a comment:
+
+```text
+/stratum approve PAY-WI-0042 --packet
+```
+
+5. Each approval appends `id, hash, by, at, channel` to `.stratum/approvals.jsonl`.
+
+## What approval refuses
+
+Unresolved placeholders (`TBD`, `TODO`, template blanks), missing or empty required sections, unapproved upstream
+documents, open questions that block the document, missing scope on executable work, frozen services (exhausted error
+budget), and authorisation problems (see below).
+
+## After approval
+
+Any edit changes the content hash, and lint reports **APPROVAL_STALE** until the edit is reverted or the document is
+re-approved through a [change request](/layers/implementation#change-requests). ADRs are never edited: write a new ADR,
+then `stratum supersede OLD NEW`.
+
+## Authorisation rules
+
+| Setting | Effect |
+|---|---|
+| `[approval] channels` | `terminal`, `pr`, or both |
+| `[approval.groups]` | named groups of approvers |
+| `[approval] rules` | first match decides `groups`, `quorum` and `min_proposed_days`; match on type, kind, level, domain, tier_min, exception |
+| `separation_of_duties` | the author/assignee (and the last committer, in a terminal) cannot approve |
+| `[approval.delegations]` | temporary delegation, e.g. during holidays |
+| `sla_days` | STATUS flags proposals waiting longer |
+
+With a quorum, each approval is recorded. The document turns `approved` when enough distinct approvers from the rule's
+groups have approved **the same content**. STATUS shows `approvals 1/2`.
+
+## The PR channel
+
+The `stratum-approve` GitHub workflow runs on `/stratum approve` comments. It checks that the commenter has write access,
+runs the CLI **from the trusted base branch** against the PR's documents (so a PR cannot weaken the rules it is
+approved under), commits the approval record with `by` = the GitHub login, and replies on the PR.
+
+<Callout type="warning">
+  The terminal TTY check is a speed bump, not a lock. A process with shell access can edit files. Approvals become
+  trustworthy once they are merged into a protected branch with CODEOWNERS review on `docs/**`, `.stratum/approvals.jsonl`
+  and `.stratum/config.toml`. CI also verifies that the approval log is append-only (`stratum lint --base origin/main`).
+</Callout>

@@ -1,0 +1,14 @@
+# Copy the relevant lines into .github/CODEOWNERS (or your platform's equivalent) and
+# enable "require review from code owners" on the default branch.
+# This turns the approval log into a real control: an agent can open a PR, but only the
+# listed humans can merge a change to decisions.
+
+.stratum/approvals.jsonl        @your-org/architecture-board
+.stratum/config.toml            @your-org/architecture-board
+.stratum/WORKFLOW.md            @your-org/architecture-board
+docs/00-governance/             @your-org/architecture-board
+docs/10-vision/                 @your-org/product-leads
+docs/20-analysis/               @your-org/product-leads @your-org/architecture-board
+docs/30-architecture/           @your-org/architecture-board
+docs/30-architecture/services/payments-*   @your-org/payments-team
+docs/40-delivery/tasks/         @your-org/tech-leads

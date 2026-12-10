@@ -1,0 +1,82 @@
+name: stratum
+
+# Workflow checks on every PR and push. In [ci] mode = "warn" problems are reported as warnings;
+# switch to "enforce" in .stratum/config.toml when the team is ready.
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  stratum:
+    runs-on: ubuntu-latest
+    env:
+      BASE_REF: ${{ github.base_ref }}
+      HEAD_REF: ${{ github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Workflow invariants (traceability, approvals, placeholders, validations)
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            python3 .stratum/bin/stratum.py lint --ci --base "origin/$BASE_REF"
+          else
+            python3 .stratum/bin/stratum.py lint --ci
+          fi
+
+      - name: STATUS.md is up to date
+        run: python3 .stratum/bin/stratum.py status --check --ci
+
+      - name: Scope and dependency checks for the work item in the branch name
+        if: github.event_name == 'pull_request'
+        run: |
+          ITEM=$(printf '%s' "$HEAD_REF" | grep -oE '([A-Z][A-Z0-9]*-)?(WI|TASK)-[0-9]{4,}' | head -n1 || true)
+          if [ -z "$ITEM" ]; then
+            echo "No WI-/TASK- id in the branch name: scope check skipped."
+            python3 .stratum/bin/stratum.py deps check --base "origin/$BASE_REF" --ci
+            exit 0
+          fi
+          python3 .stratum/bin/stratum.py scope "$ITEM" --base "origin/$BASE_REF" --ci
+          python3 .stratum/bin/stratum.py deps check --item "$ITEM" --base "origin/$BASE_REF" --ci
+          python3 .stratum/bin/stratum.py contracts check --item "$ITEM" --base "origin/$BASE_REF" --ci
+
+      - name: Architecture fitness functions (from [fitness] checks)
+        run: python3 .stratum/bin/stratum.py fitness run --ci
+
+  # Optional (federation): publish this repository's catalog to the registry after merges.
+  # Needs a token with write access to the registry repository in secrets.STRATUM_REGISTRY_TOKEN
+  # and vars.STRATUM_REGISTRY_REPO (e.g. your-org/stratum-registry).
+  publish:
+    if: github.event_name == 'push' && vars.STRATUM_REGISTRY_REPO != ''
+    needs: stratum
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.STRATUM_REGISTRY_REPO }}
+          token: ${{ secrets.STRATUM_REGISTRY_TOKEN }}
+          path: .registry
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Publish catalog and rebuild the registry
+        run: |
+          python3 .stratum/bin/stratum.py publish --out catalog.json
+          NAME=$(python3 -c "import json;d=json.load(open('catalog.json'));print((d['namespace'] or d['repo']).replace('/','_'))")
+          cp catalog.json ".registry/catalog/$NAME.json"
+          cd .registry
+          python3 .stratum/bin/stratum.py registry build
+          git config user.name "stratum-publish[bot]"
+          git config user.email "stratum-publish@users.noreply.github.com"
+          git add -A && git commit -m "stratum: publish $NAME" && git push || echo "nothing to publish"

@@ -1,0 +1,44 @@
+---
+title: Enterprise scale
+---
+
+import { Callout } from 'nextra/components'
+
+# Enterprise scale
+
+Hundreds of teams, hundreds of repositories, thousands of services, and many AI agents working in parallel. These are
+the problems that appear at that size, and how Stratum handles each one.
+
+| Problem at scale | Stratum mechanism |
+|---|---|
+| Org-level vision, domains and platform decisions live nowhere | **registry repository** with enterprise documents (`level: enterprise`) |
+| Every repository configures rules differently | `extends = ["registry:config/org.toml"]`; `[policy] locked` keys cannot be weakened (`POLICY_OVERRIDE`) |
+| Two teams create `FR-0045` at the same time | mandatory **namespaces** (`PAY-FR-0045`), `stratum renumber --fix-duplicates` |
+| Approval log and STATUS conflicts on every PR | approval log with `merge=union`; generated views not committed (`commit_generated = false`) |
+| A doc references another repository → "unknown ID" | `stratum publish` → `stratum registry build` → traces resolve through `registry.json` |
+| An API change silently breaks 40 consumers | `provides` / `consumes` / `contracts` on services, `stratum graph`, cross-repo `stratum impact`, `stratum contracts check` |
+| 60,000 documents do not fit an agent's context | hierarchical index per domain, `stratum search` (BM25), `--domain` filters, MCP |
+| One approver per type cannot scale or be trusted | approval **rules**: groups, quorum, separation of duties, comment periods, delegations, SLA |
+| Architecture rules exist only in prose | **fitness functions** tied to ADRs; **tech radar** enforced on new packages |
+| SLOs are documents, not reality | `stratum slo import`; exhausted error budget **freezes feature work** |
+| Epics span 15 repositories | **initiatives** in the registry with children across repositories |
+| Auditors ask who approved what | `stratum audit export` |
+| Nobody knows if agents are getting better | `stratum metrics`: approval lead time, cycle time, first-pass validation, rework, escaped defects |
+| Upgrading 300 repositories | `scripts/fleet-upgrade.sh` |
+
+Measured on a laptop-class machine: `lint`, `status`, `index` and `search` over **20,000 documents** take about 5-6 seconds each.
+
+<Callout type="warning">
+  Stratum does not replace platform engineering (CI/CD, observability, service mesh, infrastructure as code), SRE practice
+  or team design. It keeps decisions, traceability and approvals consistent across them, so that many humans and agents can
+  change a very large system safely.
+</Callout>
+
+## Rollout plan for a large organisation
+
+1. **Platform team**: create the registry, write `org.toml` (locked policy, groups, rules), the tech radar, and the
+   enterprise vision and domain map.
+2. **Pilot**: one domain, 2-3 repositories, in warn mode. Measure with `stratum metrics`.
+3. **Domain by domain**: onboard the most-changed and revenue-critical services first. CI publishes catalogs to the registry.
+4. **Enforce**: lock `ci.mode = "enforce"`, PR-only approvals, CODEOWNERS on documents, and the approval log.
+5. **Operate**: SLO actuals imported daily, fitness functions in CI, initiatives for cross-repo work, quarterly audit export.

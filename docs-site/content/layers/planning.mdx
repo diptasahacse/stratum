@@ -1,0 +1,21 @@
+---
+title: Planning
+---
+
+# Layer 4: Planning
+
+**Role:** planner · **Skills:** `stratum-planning`, `stratum-work` · **Documents:** `TASK`, `WI`, `INIT`
+
+- **Vertical slices** that deliver observable behaviour end to end. Contracts and migrations come first.
+- **INVEST**: independent, negotiable, valuable, estimable, small, testable.
+- **One owner service** per task where possible (check with `stratum owner`).
+- **Scope** = the exact path globs the implementer may change. Narrow is better.
+- **Acceptance criteria** come from the FRs. None may be dropped silently, and the spec validator checks coverage.
+- **NFR budgets** per task, e.g. "this endpoint p99 ≤ 120 ms of the 300 ms journey budget".
+- **Tiers**: 0 trivial, 1 small, 2 feature, 3 architectural. When unsure, take the higher tier.
+
+The planner proposes the breakdown as a table first (ID, title, traces, scope, depends_on, tier, size), and creates
+documents only after you agree with the shape.
+
+For a single request from a person, use a **work item** instead ([any request → PR](/work)). For an epic across
+repositories, use an **initiative** ([enterprise](/enterprise/operations#initiatives)).

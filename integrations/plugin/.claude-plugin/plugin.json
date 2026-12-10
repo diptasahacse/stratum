@@ -1,0 +1,36 @@
+{
+  "name": "stratum",
+  "displayName": "Stratum",
+  "version": "0.4.0",
+  "description": "Documentation-first, human-approved agentic workflow for enterprise-scale software: vision, analysis, NFRs, architecture and decisions documented and approved before code; every change (feature, bug, refactor, upgrade, optimisation) becomes a validated pull request.",
+  "author": {
+    "name": "Stratum maintainers"
+  },
+  "homepage": "https://github.com/diptasahacse/stratum",
+  "repository": "https://github.com/diptasahacse/stratum",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "sdlc",
+    "architecture",
+    "requirements",
+    "nfr",
+    "adr",
+    "approval",
+    "governance",
+    "enterprise",
+    "agents-md"
+  ],
+  "agents": [
+    "./claude/agents/analyst.md",
+    "./claude/agents/architect.md",
+    "./claude/agents/critic.md",
+    "./claude/agents/implementer.md",
+    "./claude/agents/librarian.md",
+    "./claude/agents/orchestrator.md",
+    "./claude/agents/planner.md",
+    "./claude/agents/validator.md",
+    "./claude/agents/vision-steward.md"
+  ],
+  "hooks": "./claude/hooks.json"
+}

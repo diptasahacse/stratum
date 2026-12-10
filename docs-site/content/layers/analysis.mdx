@@ -1,0 +1,45 @@
+---
+title: Analysis
+---
+
+# Layer 2: Analysis
+
+**Role:** analyst · **Skills:** `stratum-analysis`, `stratum-nfr` · **Documents:** `ANA`, `CAP`, `FR`, `NFR`, `RISK`
+
+The analysis layer answers: *how can this vision really be executed, and exactly what must the system do?* The analyst
+runs only the analyses that are asked for, or that the gate needs, and says which ones it will run and why before starting.
+
+## Analyses (`stratum new analysis "..." --kind <kind>`)
+
+| Kind | Answers | Key output |
+|---|---|---|
+| domain | what are the business domains and boundaries? | domain events, aggregates and invariants, bounded contexts, ubiquitous language |
+| feasibility | can it be done under the constraints? | technical, economic, legal, operational, schedule → go / conditions / no-go |
+| capacity | how big? | DAU → QPS → storage → bandwidth → cache, formulas shown for launch, 1 year and 3 years |
+| competitor, compliance, build-vs-buy, journey | as named | comparison tables, obligations, options with TCO, step-by-step journeys |
+| postmortem | what happened, why, and what changes? | timeline, impact, root cause, action items |
+
+## Requirements
+
+- **Capabilities** from the domain analysis (`CAP`), each serving goals.
+- **Functional requirements** (`FR`) per capability: a user story, plus numbered **Given/When/Then** acceptance criteria
+  that are testable, have observable results and cover error behaviour. Also business rules with their sources, the data
+  touched (with PII classification), and edge cases.
+- **NFRs** with a number, a measurement method and a scope, using the quality-attribute scenario
+  (source → stimulus → environment → artefact → response → response measure).
+  Required categories by default: performance, scalability, availability, reliability, security, privacy,
+  observability, maintainability, cost, compliance.
+- Priorities (MoSCoW) and release slices are proposed by the analyst and decided by you.
+
+## Capacity estimation in one table
+
+| Quantity | Formula |
+|---|---|
+| average QPS | DAU × actions per day ÷ 86,400 |
+| peak QPS | average × peak ratio |
+| storage per day | writes per day × object size |
+| total storage | per day × retention × replication (+ indexes) |
+| egress | read QPS × response size |
+| cache | about 20% of daily read volume |
+
+Capacity analysis never picks technology. It hands implications (sharding? queue? CDN? multi-region?) to the architect as decisions.

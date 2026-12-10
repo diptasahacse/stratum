@@ -1,0 +1,29 @@
+---
+title: No guessing
+---
+
+# No guessing
+
+"Agents never guess" is enforced, not hoped for:
+
+| Mechanism | How it is enforced |
+|---|---|
+| **Questions block work** | `stratum new question "..." --blocks ID`. While the question is open, the blocked document cannot be approved, and blocked work cannot be in progress (`BLOCKED_BY_QUESTION`). |
+| **Placeholders block approval** | Templates mark every human input as a blank (double braces), `TBD` or `TODO`. Approved documents may not contain any (`PLACEHOLDER`). |
+| **Required sections** | Each type and kind has required sections. Proposed documents get warnings, approved ones get errors. |
+| **Spec validation before code** | A validator (not the implementer, ideally another model) checks that two competent engineers would build the same thing from the text. `in-progress` without a passing spec validation for the current content is an error. |
+| **Scope** | Every executable item declares the paths it may change. `stratum scope` compares the git diff (CI too). |
+| **Declared packages** | Added or upgraded packages must be in the approved `packages:` list (`stratum deps check`); the tech radar applies. |
+| **Contracts** | Breaking API/event changes need `breaking_change: true` plus an approved CR (`stratum contracts check`). |
+| **Code validation** | `done` needs a passing code validation, with the evidence the work kind demands, by someone other than the assignee. |
+| **Numbers come from people or data** | Capacity, latency, SLO targets: the agent proposes candidates with their costs, and the human chooses. |
+
+## Stop rules for implementers
+
+| Situation | What the agent does |
+|---|---|
+| Two readings of the spec are possible | question + `stratum mark ID blocked`, ask |
+| The spec contradicts an ADR or contract | stop, change request |
+| A file outside the scope must change | stop, ask for re-approval or a new work item |
+| A new package is needed | stop; it must be added to `packages:` and re-approved |
+| A test reveals unspecified behaviour | question to the user |

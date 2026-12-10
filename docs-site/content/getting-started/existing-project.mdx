@@ -1,0 +1,45 @@
+---
+title: Adopting an existing project
+---
+
+import { Callout } from 'nextra/components'
+
+# Adopting an existing project (brownfield)
+
+You do not need to document the whole system before you get value. Adoption happens in phases, and every phase is
+useful on its own.
+
+| Phase | What happens | Typical time |
+|---|---|---|
+| **0 Install** | `install.py`: `.stratum/`, AGENTS.md block, CI in warn mode. No code touched. | minutes |
+| **1 Bootstrap** | `stratum scan` → `.stratum/memory/inventory.md`; the agent writes **as-is** documents (`origin: retroactive`): system overview, one service document per deployable with `code_paths`, retroactive ADRs for existing choices, glossary, foundation memory. You approve in batches. | 1-2 days per domain |
+| **2 Work flow** | Every new request goes through [any request → PR](/work). Areas get deeper documentation when they are touched ("document on touch"). | from day 2 |
+| **3 Enforce** | `[ci] mode = "enforce"`, CODEOWNERS, PR-comment approvals, scope/deps/contracts checks block merges. | when the team is ready |
+| **4 Full** | NFR and SLO coverage for critical services; gates for new products. | ongoing |
+
+## What the scan finds
+
+`stratum scan` lists top-level directories, languages, dependency manifests (npm, PyPI, Go, Cargo, Maven/Gradle, NuGet,
+RubyGems, Composer), **candidate service roots** (directories with their own manifest or Dockerfile), deployment files,
+API contracts, database migrations, CI files and tests. It also marks which areas are already covered by a service document.
+
+## Retroactive documents
+
+- Only facts verifiable in code, configuration or CI. Every claim names its evidence (file path).
+- Unknown reasons become questions ("why was MongoDB chosen?"). If nobody knows, record *reason unknown*.
+- Retroactive documents trace loosely (missing traces are warnings), but they still need human approval to be trusted.
+
+## Measuring adoption
+
+`STATUS.md → Adoption coverage` shows:
+
+- the share of source files mapped to a documented service (`code_paths`)
+- the share of services with `code_paths` and with an approved SLO
+- the share of retroactive documents approved
+
+`stratum owner <path>` answers "which service and decisions govern this file?" and flags undocumented areas.
+
+<Callout type="info">
+  Large organisations onboard domain by domain, starting with the services that change most often and the
+  revenue-critical ones. See [Enterprise scale](/enterprise).
+</Callout>

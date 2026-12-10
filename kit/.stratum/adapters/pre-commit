@@ -1,0 +1,14 @@
+#!/bin/sh
+# Stratum pre-commit hook: report (warn mode) or block (enforce mode) commits that break the
+# workflow's invariants, and keep the generated views (STATUS.md, document index) in step.
+PY=python3
+command -v python3 >/dev/null 2>&1 || PY=python
+
+if ! $PY .stratum/bin/stratum.py lint --ci; then
+  echo ""
+  echo "stratum: commit blocked - fix the errors above."
+  echo "         (Approved documents change only through a change request.)"
+  exit 1
+fi
+$PY .stratum/bin/stratum.py status >/dev/null && git add STATUS.md .stratum/memory/index.md 2>/dev/null
+exit 0

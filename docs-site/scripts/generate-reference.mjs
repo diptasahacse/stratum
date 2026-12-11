@@ -11,13 +11,23 @@ const binDir = dirname(engine)
 const out = resolve(here, '../content/reference')
 mkdirSync(out, { recursive: true })
 
+// argparse wraps the usage line differently in each Python version; join it so output is identical everywhere.
+function normalizeUsage(text) {
+  return text
+    .replace(/\r\n/g, '\n')
+    .replace(/^usage:[^\n]*(?:\n[ \t]+\S[^\n]*)*/m, (u) => 'usage: ' + u.slice(6).replace(/\s+/g, ' ').trim())
+}
+
 function python(args) {
   for (const exe of ['python3', 'python', 'py']) {
     try {
-      return execFileSync(exe, args, { encoding: 'utf8', env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
+      // UTF-8 everywhere: on Windows a piped Python writes cp1252 and fails on Bangla text.
+      // COLUMNS fixed so argparse wraps the same on every machine.
+      const env = { ...process.env, PYTHONDONTWRITEBYTECODE: '1', PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8', COLUMNS: '100' }
+      return normalizeUsage(execFileSync(exe, args, { encoding: 'utf8', env, maxBuffer: 64 * 1024 * 1024 }))
     } catch (e) {
       if (e.code !== 'ENOENT' && e.status !== 9009) {
-        if (e.stdout) return e.stdout
+        if (e.stdout) return normalizeUsage(e.stdout)
         throw e
       }
     }

@@ -10,9 +10,9 @@ Every command of `python3 .stratum/bin/stratum.py` (shown as `stratum`), version
 
 | Command | Purpose |
 |---|---|
-| `stratum init` | wire Stratum into this repository (adapters, docs |
+| `stratum init` | wire Stratum into this repository (adapters, docs tree, hooks, CI) |
 | `stratum new` | create a document from its template with the next ID |
-| `stratum validation` | create a spec/code validation report for a task or |
+| `stratum validation` | create a spec/code validation report for a task or work item |
 | `stratum lint` | check every workflow invariant |
 | `stratum status` | regenerate STATUS.md (project analytics) |
 | `stratum next` | tell the agent/human what to do next |
@@ -23,14 +23,14 @@ Every command of `python3 .stratum/bin/stratum.py` (shown as `stratum`), version
 | `stratum show` | show one document's state |
 | `stratum check` | is this document ready for approval? |
 | `stratum hash` | print a document's content hash |
-| `stratum scope` | verify changed files stay inside a task/work item's |
+| `stratum scope` | verify changed files stay inside a task/work item's scope |
 | `stratum deps` | dependency governance |
 | `stratum pr` | pull-request helpers |
 | `stratum owner` | which service and documents govern these files? |
 | `stratum scan` | inventory the repository for brownfield onboarding |
-| `stratum propose` | propose draft documents for human approval (sets |
+| `stratum propose` | propose draft documents for human approval (sets proposed_at) |
 | `stratum mark` | agent-allowed status transitions with their checks |
-| `stratum renumber` | change a document ID and update every reference; |
+| `stratum renumber` | change a document ID and update every reference; --fix-duplicates after |
 | `stratum search` | full-text search over documents (and the registry) |
 | `stratum publish` | export this repository's catalog for the registry |
 | `stratum registry` | registry repository: init \| build |
@@ -43,17 +43,17 @@ Every command of `python3 .stratum/bin/stratum.py` (shown as `stratum`), version
 | `stratum audit` | export approval and validation evidence |
 | `stratum metrics` | delivery and agent-quality metrics |
 | `stratum mcp` | serve the agent-safe commands over MCP (stdio) |
-| `stratum route` | infer what a message is about: intent, skill, related |
-| `stratum sync` | re-wire the enabled tools: skills, subagents, |
-| `stratum tools` | AI tool integrations: list \| detect \| add &lt;ids&gt; \| |
+| `stratum route` | infer what a message is about: intent, skill, related documents, code |
+| `stratum sync` | re-wire the enabled tools: skills, subagents, pointers, MCP and hook |
+| `stratum tools` | AI tool integrations: list \| detect \| add &lt;ids&gt; \| remove &lt;ids&gt; \| custom |
 | `stratum mcp-config` | print the MCP server config snippet for any tool |
-| `stratum prompt` | print a bootstrap prompt for chat-only tools (rules + |
-| `stratum doctor` | check the installation: engine, git hook, CI, |
-| `stratum lifecycle` | the 16 stages with the documents present for each |
-| `stratum map` | capability map by horizon (now/next/later/someday) |
+| `stratum prompt` | print a bootstrap prompt for chat-only tools (rules + current state) |
+| `stratum doctor` | check the installation: engine, git hook, CI, CODEOWNERS, every wired tool |
+| `stratum lifecycle` | the 16 stages with the documents present for each (whole project or one |
+| `stratum map` | capability map by horizon (now/next/later/someday) with dependencies and |
 | `stratum codeowners` | CODEOWNERS lines from domain/component owners |
-| `stratum migrate` | migrate layout --to scoped: move documents into |
-| `stratum hook` | agent-side hook entry (called by the tools' hook |
+| `stratum migrate` | migrate layout --to scoped: move documents into product/component folders |
+| `stratum hook` | agent-side hook entry (called by the tools' hook configs; reads JSON on |
 | `stratum approve` | HUMAN ONLY: approve documents |
 | `stratum reject` | HUMAN ONLY: reject a document |
 | `stratum supersede` | HUMAN ONLY: mark OLD superseded by approved NEW |
@@ -65,8 +65,8 @@ usage: stratum init [-h] [--tools TOOLS] [--hooks] [--ci {github,gitlab}]
 
 options:
   -h, --help            show this help message and exit
-  --tools TOOLS         comma list of tool ids (`stratum tools list`), `auto`
-                        (detect) or `all`; default agents,claude
+  --tools TOOLS         comma list of tool ids (`stratum tools list`), `auto` (detect) or `all`;
+                        default agents,claude
   --hooks               install the git pre-commit hook
   --ci {github,gitlab}  install CI pipelines
 ```
@@ -74,27 +74,19 @@ options:
 ## new
 
 ```text
-usage: stratum new [-h] [--kind KIND] [--traces TRACES] [--request REQUEST]
-                   [--priority PRIORITY] [--owner OWNER] [--blocks BLOCKS]
-                   [--affects AFFECTS] [--tier TIER] [--ns NS]
-                   [--component COMPONENT] [--domain DOMAIN] [--module MODULE]
-                   [--platform] [--name NAME] [--horizon HORIZON]
-                   type title
+usage: stratum new [-h] [--kind KIND] [--traces TRACES] [--request REQUEST] [--priority PRIORITY] [--owner OWNER] [--blocks BLOCKS] [--affects AFFECTS] [--tier TIER] [--ns NS] [--component COMPONENT] [--domain DOMAIN] [--module MODULE] [--platform] [--name NAME] [--horizon HORIZON] type title
 
 positional arguments:
-  type                  any document type (`stratum lifecycle` lists them):
-                        vision, capability, requirement, nfr, adr, component,
-                        domain, contract, ux-flow, work, test-plan, readiness,
-                        release, ...
+  type                  any document type (`stratum lifecycle` lists them): vision, capability,
+                        requirement, nfr, adr, component, domain, contract, ux-flow, work, test-
+                        plan, readiness, release, ...
   title
 
 options:
   -h, --help            show this help message and exit
-  --kind KIND           work: feature|bugfix|improvement|dependency|performanc
-                        e|security|migration|infra|hotfix|docs; analysis:
-                        domain|feasibility|capacity|postmortem|...;
-                        architecture: overview|data|security; nfr: its
-                        category
+  --kind KIND           work: feature|bugfix|improvement|dependency|performance|security|migration
+                        |infra|hotfix|docs; analysis: domain|feasibility|capacity|postmortem|...;
+                        architecture: overview|data|security; nfr: its category
   --traces TRACES       comma-separated upstream IDs
   --request REQUEST     work: the user's request, verbatim
   --priority PRIORITY   must|should|could|wont
@@ -104,25 +96,19 @@ options:
   --tier TIER           task/work tier 0-3 (default: from the work kind)
   --ns NS               ID namespace override, e.g. PAY
   --component COMPONENT
-                        scoped layout: the component this document belongs to
-                        (name or ID)
-  --domain DOMAIN       scoped layout: domain of a new component/domain, or of
-                        a domain-level document
+                        scoped layout: the component this document belongs to (name or ID)
+  --domain DOMAIN       scoped layout: domain of a new component/domain, or of a domain-level
+                        document
   --module MODULE       scoped layout: module inside the component
   --platform            scoped layout: a platform-wide document
-  --name NAME           component/domain: short folder name (default: from the
-                        title)
-  --horizon HORIZON     vision/goal/capability/requirement:
-                        now|next|later|someday
+  --name NAME           component/domain: short folder name (default: from the title)
+  --horizon HORIZON     vision/goal/capability/requirement: now|next|later|someday
 ```
 
 ## validation
 
 ```text
-usage: stratum validation [-h]
-                          --kind {spec,code,doc-review,walkthrough,test-first}
-                          [--validator VALIDATOR]
-                          target
+usage: stratum validation [-h] --kind {spec,code,doc-review,walkthrough,test-first} [--validator VALIDATOR] target
 
 positional arguments:
   target
@@ -137,15 +123,13 @@ options:
 ## lint
 
 ```text
-usage: stratum lint [-h] [--strict] [--json] [--base BASE] [--ci]
-                    [--domain DOMAIN]
+usage: stratum lint [-h] [--strict] [--json] [--base BASE] [--ci] [--domain DOMAIN]
 
 options:
   -h, --help       show this help message and exit
   --strict         warnings fail too
   --json
-  --base BASE      git ref; also verify the approval log is append-only since
-                   it
+  --base BASE      git ref; also verify the approval log is append-only since it
   --ci             respect [ci] mode (warn = never fail)
   --domain DOMAIN  only report issues of documents in this domain
 ```
@@ -214,8 +198,7 @@ positional arguments:
 
 options:
   -h, --help  show this help message and exit
-  --what-if   before changing it: decisions, tests, components and owners
-              affected
+  --what-if   before changing it: decisions, tests, components and owners affected
 ```
 
 ## show
@@ -295,8 +278,7 @@ positional arguments:
 options:
   -h, --help           show this help message and exit
   --base BASE
-  --out OUT            write the body to a file (e.g. for `gh pr create
-                       --body-file`)
+  --out OUT            write the body to a file (e.g. for `gh pr create --body-file`)
 ```
 
 ## owner
@@ -351,8 +333,7 @@ options:
 ## renumber
 
 ```text
-usage: stratum renumber [-h] [--fix-duplicates] [--base BASE] [--force]
-                        [old] [new]
+usage: stratum renumber [-h] [--fix-duplicates] [--base BASE] [--force] [old] [new]
 
 positional arguments:
   old
@@ -368,9 +349,7 @@ options:
 ## search
 
 ```text
-usage: stratum search [-h] [--type TYPE] [--domain DOMAIN] [--limit LIMIT]
-                      [--json]
-                      query
+usage: stratum search [-h] [--type TYPE] [--domain DOMAIN] [--limit LIMIT] [--json] query
 
 positional arguments:
   query
@@ -494,8 +473,7 @@ options:
 ## audit
 
 ```text
-usage: stratum audit [-h] [--since SINCE] [--format {md,json}] [--out OUT]
-                     {export}
+usage: stratum audit [-h] [--since SINCE] [--format {md,json}] [--out OUT] {export}
 
 positional arguments:
   {export}
@@ -551,12 +529,7 @@ options:
 ## tools
 
 ```text
-usage: stratum tools [-h] [--json] [--repo-only] [--instructions INSTRUCTIONS]
-                     [--skills SKILLS] [--agents-dir AGENTS_DIR]
-                     [--agents-format {claude,codex,commandcode,copilot,markdown}]
-                     [--mcp-file MCP_FILE]
-                     [--mcp-format {mcpServers,vscode,codex,opencode}]
-                     [{list,detect,add,remove,custom}] [ids ...]
+usage: stratum tools [-h] [--json] [--repo-only] [--instructions INSTRUCTIONS] [--skills SKILLS] [--agents-dir AGENTS_DIR] [--agents-format {claude,codex,commandcode,copilot,markdown}] [--mcp-file MCP_FILE] [--mcp-format {mcpServers,vscode,codex,opencode}] [{list,detect,add,remove,custom}] [ids ...]
 
 positional arguments:
   {list,detect,add,remove,custom}
@@ -567,8 +540,7 @@ options:
   --json
   --repo-only           detect: ignore programs on PATH
   --instructions INSTRUCTIONS
-                        custom: file that gets a pointer to AGENTS.md (e.g.
-                        MYTOOL.md)
+                        custom: file that gets a pointer to AGENTS.md (e.g. MYTOOL.md)
   --skills SKILLS       custom: folder the tool reads skills from
   --agents-dir AGENTS_DIR
                         custom: folder for subagent/role files
@@ -580,8 +552,7 @@ options:
 ## mcp-config
 
 ```text
-usage: stratum mcp-config [-h] [--format FORMAT] [--absolute]
-                          [--python PYTHON]
+usage: stratum mcp-config [-h] [--format FORMAT] [--absolute] [--python PYTHON]
 
 options:
   -h, --help       show this help message and exit
@@ -672,19 +643,14 @@ options:
 ## approve
 
 ```text
-usage: stratum approve [-h] [--packet] [--by BY] [--note NOTE]
-                       [--channel {terminal,pr}]
-                       [--trusted-config TRUSTED_CONFIG]
-                       [--allow-unapproved-upstream]
-                       ids [ids ...]
+usage: stratum approve [-h] [--packet] [--by BY] [--note NOTE] [--channel {terminal,pr}] [--trusted-config TRUSTED_CONFIG] [--allow-unapproved-upstream] ids [ids ...]
 
 positional arguments:
   ids
 
 options:
   -h, --help            show this help message and exit
-  --packet              also approve every proposed document in the work
-                        item's packet
+  --packet              also approve every proposed document in the work item's packet
   --by BY
   --note NOTE
   --channel {terminal,pr}

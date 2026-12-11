@@ -1,0 +1,31 @@
+---
+title: Puku CLI
+---
+
+import { Callout } from 'nextra/components'
+
+# Puku CLI
+
+```bash
+python3 install.py /path/to/repo --tools puku      # or: stratum tools add puku
+```
+
+| File | What |
+|---|---|
+| `.puku-cli/skills/stratum-*` | the Stratum skills (Puku reads skills from its own folder, not `.agents/skills`) |
+| `.puku-cli/agents/stratum-*.md` | the nine roles as Puku agents (`name`, `description`, system prompt) |
+| `.puku-cli/settings.json` | `SessionStart` (tells Puku to read `AGENTS.md` + project state), `UserPromptSubmit` (routing), `PreToolUse` on `Bash`, `FileEdit`, `FileWrite` (guard) |
+| `.mcp.json` | the `stratum` MCP server (project scope, shared with Claude Code and Command Code) |
+
+The guard answers with `"decision": "block"` and a reason. Check the MCP server with `puku-cli mcp list`.
+
+<Callout type="info">
+  Puku's documentation names no project instructions file, so Stratum does not rely on one: the `SessionStart` hook
+  tells Puku to read `AGENTS.md` first. If a session starts without hooks (no Python 3.9+), say "read AGENTS.md"
+  once. Puku recommends absolute hook paths, so the hook finds the engine through `git rev-parse --show-toplevel`.
+</Callout>
+
+## Every repository
+
+`python3 install.py --global-skill` also copies `stratum-setup` into `~/.puku-cli/skills/` when Puku is installed.
+Then say *"set up Stratum here"* in any repository; the skill installs with `--tools puku`.

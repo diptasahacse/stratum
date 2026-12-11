@@ -66,7 +66,8 @@ class Wiring(unittest.TestCase):
                   ".commandcode/agents/stratum-validator.md", ".commandcode/settings.json",
                   ".gemini/settings.json", ".cursor/mcp.json", ".cursor/hooks.json",
                   ".github/copilot-instructions.md", ".github/agents/stratum-validator.agent.md", ".vscode/mcp.json",
-                  "opencode.json", ".kiro/skills/stratum-work/SKILL.md", ".kiro/settings/mcp.json", ".aider.conf.yml"]
+                  "opencode.json", ".kiro/skills/stratum-work/SKILL.md", ".puku-cli/skills/stratum-work/SKILL.md",
+                  ".puku-cli/agents/stratum-validator.md", ".puku-cli/settings.json", ".kiro/settings/mcp.json", ".aider.conf.yml"]
         for rel in expect:
             self.assertTrue((d / rel).exists(), rel)
         self.assertFalse((d / "GEMINI.md").exists(), "Gemini loads AGENTS.md through settings, no pointer file")
@@ -79,7 +80,7 @@ class Wiring(unittest.TestCase):
         self.assertEqual(g["context"]["fileName"][0], "AGENTS.md")
         self.assertIn("BeforeTool", g["hooks"])
         self.assertIn("beforeShellExecution", self.r.json(".cursor/hooks.json")["hooks"])
-        for rel in (".claude/settings.json", ".codex/hooks.json", ".commandcode/settings.json"):
+        for rel in (".claude/settings.json", ".codex/hooks.json", ".commandcode/settings.json", ".puku-cli/settings.json"):
             self.assertIn("PreToolUse", self.r.json(rel)["hooks"], rel)
         if tomllib:
             cfg = tomllib.loads((self.r.dir / ".codex/config.toml").read_text(encoding="utf-8"))
@@ -106,7 +107,7 @@ class Wiring(unittest.TestCase):
         out = json.loads(self.r.cli("tools", "list", "--json").stdout)
         ids = {t["id"] for t in out["tools"]}
         for tid in ("claude", "codex", "commandcode", "gemini", "cursor", "copilot", "opencode", "kiro", "windsurf",
-                    "cline", "aider", "claude-plugin", "gemini-extension"):
+                    "cline", "aider", "claude-plugin", "gemini-extension", "puku"):
             self.assertIn(tid, ids)
         self.assertEqual(out["aliases"]["amp"], "agents")
 
@@ -147,6 +148,8 @@ class Hooks(unittest.TestCase):
             return d.get("decision")
         if agent == "cursor":
             return d.get("permission")
+        if agent == "puku":
+            return d.get("decision")
         return (d.get("hookSpecificOutput") or {}).get("permissionDecision")
 
     def test_protected_files_are_denied_for_every_tool(self):
@@ -158,6 +161,7 @@ class Hooks(unittest.TestCase):
                                                        "tool_input": {"file_path": log}}), "deny")
         self.assertEqual(self.decision("gemini", {"tool_name": "write_file", "tool_input": {"file_path": log}}), "deny")
         self.assertEqual(self.decision("cursor", {"command": "echo {} >> .stratum/approvals.jsonl"}), "deny")
+        self.assertEqual(self.decision("puku", {"tool_name": "FileWrite", "tool_input": {"file_path": log}}), "block")
 
     def test_human_only_commands_are_denied(self):
         for cmd in ("python3 .stratum/bin/stratum.py approve CON-0001", "py -3 .stratum\\bin\\stratum.py reject X-0001",
@@ -276,6 +280,16 @@ class Packages(unittest.TestCase):
         finally:
             shutil.rmtree(target, ignore_errors=True)
             shutil.rmtree(home, ignore_errors=True)
+
+    def test_shortly_example_builds_clean(self):
+        out = Path(tempfile.mkdtemp(prefix="shortly-")) / "shortly"
+        try:
+            run(ROOT, "examples/shortly/build_example.py", out)
+            lint = next((out / ".transcript").glob("*-lint.txt")).read_text(encoding="utf-8")
+            self.assertIn("0 error(s), 0 warning(s)", lint)
+            self.assertTrue((out / "docs/components/links-service/work").exists())
+        finally:
+            shutil.rmtree(out.parent, ignore_errors=True)
 
     def test_get_stratum_bootstrap_from_local_source(self):
         target = Path(tempfile.mkdtemp(prefix="stratum-get-"))

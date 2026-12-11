@@ -1,0 +1,53 @@
+---
+title: The 16-stage lifecycle
+---
+
+# The 16-stage lifecycle
+
+The five layers (vision → implementation) are the **gates**. The lifecycle is the fuller map of everything a
+product goes through, and which document records each stage. `stratum lifecycle` (or `--component <name>`) shows
+where a product or a component stands.
+
+| # | Phase | Stage | Scope | Documents |
+|---|---|---|---|---|
+| 1 | Discover | Product strategy & discovery | product | `STRAT` |
+| 2 | Discover | Research & problem analysis | product | `RES`, `ELC` |
+| 3 | Discover | Product vision & definition | product | `VIS`, `GOAL`, `PER` |
+| 4 | Discover | Feasibility & risk assessment | product | `ANA`, `RISK`, `ASM` |
+| 5 | Define | Requirements engineering | product / component | `CAP`, `FR`, `NFR` |
+| 6 | Define | Scope & release planning | product | `RPL` |
+| 7 | Design | System architecture & technical design | platform / domain / component | `DOM`, `SVC`, `ARC`, `ADR`, `CTR`, `SLO` |
+| 8 | Design | UX/UI & interaction design | component | `UXF` |
+| 9 | Build | Development planning & task orchestration | component | `XCH`, `RDY`, `WI`, `TASK` |
+| 10 | Build | Agentic implementation | component | `VAL` |
+| 11 | Build | Verification & quality engineering | component | `TPL` |
+| 12 | Build | Integration & system validation | domain / product | `IVAL` |
+| 13 | Run & evolve | Release & deployment | component | `RLS` |
+| 14 | Run & evolve | Operations & monitoring | component | `RBK`, `INC` |
+| 15 | Run & evolve | Continuous improvement & evolution | product | `OUT`, `RETRO`, `CR` |
+| 16 | Everywhere | Knowledge & governance | all | `CON`, `WVR`, `Q` |
+
+Not every request walks every stage: a bugfix starts at stage 9, a spike answers one question and stops. The work
+kind decides (see [Any request → PR](/work)).
+
+## New document types in 0.5
+
+| Type | Prefix | What it holds |
+|---|---|---|
+| strategy | `STRAT` | market, positioning, bets |
+| research | `RES` | interviews, competitor and data research |
+| elicitation | `ELC` | how a topic was understood: scenarios, Q&A, playback, decisions |
+| assumption | `ASM` | something believed but not proven; invalidating it flags everything that relied on it |
+| release-plan | `RPL` | which capabilities are in this release, which wait |
+| domain | `DOM` | a business domain, its owner and components |
+| contract | `CTR` | an interface between components, its consumers and versioning |
+| ux-flow | `UXF` | screens and flows (runs parallel with architecture) |
+| xchange | `XCH` | a change across several components, split into child work items |
+| test-plan | `TPL` | every acceptance criterion and scenario mapped to a test |
+| readiness | `RDY` | the go/no-go before Build |
+| integration | `IVAL` | cross-component validation |
+| release / runbook / incident | `RLS` / `RBK` / `INC` | run and operate |
+| outcome / retro | `OUT` / `RETRO` | did it work; what we learned |
+| waiver | `WVR` | an approved, expiring exception to a rule |
+
+A breaking `contract` needs approvals from the owners of every consumer component (lint `CONTRACT_CONSUMER`).

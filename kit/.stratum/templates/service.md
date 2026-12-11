@@ -1,10 +1,13 @@
 ---
 id: {{id}}
-type: service
+type: component
+kind: {{kind}}
+name: {{name}}
+domain: {{domain}}
 title: "{{title}}"
 status: draft
 version: 1.0.0
-owner: {{owning team}}
+owner: {{owner}}
 traces: {{traces}}
 criticality: {{1 (revenue-critical) | 2 | 3}}
 code_paths:
@@ -14,7 +17,9 @@ summary: "{{responsibility in one line}}"
 
 # {{title}}
 
-<!-- One document per deployable service (or per module in a modular monolith).
+<!-- One document per component: a service, web-app, mobile-app, data-pipeline, ml-model, library or
+     platform-service (kind). In the scoped layout its folder holds all of the component's documents.
+     One document per deployable service (or per module in a modular monolith).
      It must trace to the capability it serves and to the ADR(s) that justify it. -->
 
 ## Responsibility

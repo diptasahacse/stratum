@@ -1,0 +1,221 @@
+# =====================================================================================
+# Stratum configuration
+# Every key is optional: anything left out falls back to the built-in default (see stratum.py).
+# This file decides how strict the workflow is. Treat it like code and review changes.
+# Works on any Python 3.9+ (a built-in TOML reader is used when tomllib is missing).
+# =====================================================================================
+
+[project]
+name = "Shortly"
+# Optional ID namespace for multi-team / multi-repo organisations:
+# "PAY" gives IDs like PAY-FR-0001, PAY-ADR-0003 that can be referenced across repositories.
+namespace = ""
+docs_root = "docs"
+status_file = "STATUS.md"
+# Enterprise: every repository/team uses its own namespace (lint: NAMESPACE_REQUIRED).
+require_namespace = false
+# Commit STATUS.md and the indexes? Large organisations set false: CI builds them, no merge conflicts.
+commit_generated = true
+
+# Inherit organisation policy from the registry (put this line at the very top of the file):
+# extends = ["registry:config/org.toml"]
+
+[federation]
+# Local checkout of the registry repository (relative to this repository). Enables cross-repo traces,
+# service graph, registry search and impact across repositories.
+registry_path = ""
+repo = ""
+
+[index]
+# Above this many documents, .stratum/memory/index.md becomes a summary plus per-domain indexes.
+max_rows = 400
+
+[language]
+# How agents talk with people.
+#   "mirror" = answer in whatever the person writes: Bangla, English, or a Bangla-English mix (also romanised Bangla).
+#   Or a fixed value such as "bn", "en", "bn-en".
+discussion = "mirror"
+# Language of the documents in docs/. One language keeps documents searchable and reviewable.
+documents = "en"
+# Technical terms (FR, NFR, SLO, ADR, API and code names) always stay in English.
+keep_terms_in_english = true
+
+[autonomy]
+# How much an agent may do on its own, per area:
+#   "ask"     = ask before drafting anything
+#   "propose" = draft, then ask a human to approve (recommended for decisions)
+#   "act"     = do it inside an approved scope without asking again
+vision = "propose"
+analysis = "propose"
+architecture = "propose"
+planning = "propose"
+work_intake = "propose"      # agent proposes kind + tier of a new request; human confirms
+implementation = "act"       # only inside an approved task/work item's scope
+open_pr = "act"              # agent may push a branch and open a (draft) pull request
+
+[approval]
+# Document types that need a recorded HUMAN approval before they count.
+required = ["constitution", "vision", "goal", "persona", "analysis", "capability", "requirement",
+            "nfr", "architecture", "adr", "service", "slo", "work", "task", "change"]
+require_approved_upstream = true
+# Tier-0 tasks/work items (typo, trivial bump) may rely on normal PR review instead.
+tier0_tasks_need_record = false
+# Where approvals may come from: "terminal" (`stratum approve`) and/or "pr" (`/stratum approve` PR comment).
+channels = ["terminal", "pr"]
+
+# Risk-based approval routing (see .stratum/templates/org.toml for a full example):
+# separation_of_duties = true     # the author/assignee cannot approve
+# sla_days = 5                     # STATUS flags proposals waiting longer
+# rules = [ { match = { type = "adr", level = "enterprise" }, groups = ["arb"], quorum = 2, min_proposed_days = 5 } ]
+#
+# [approval.groups]
+# arb = ["alice", "bob", "carol"]
+#
+# [approval.delegations]
+# alice = { to = "dave", until = "2026-12-31" }
+
+# PR-channel approvers per document type (GitHub logins). Empty = anyone with write access to the repo.
+# "*" is the fallback for types not listed.
+[approval.approvers]
+# "*" = ["tech-lead-login"]
+# adr = ["architect-login", "cto-login"]
+# vision = ["product-owner-login"]
+
+[ci]
+# "warn"    = CI and the pre-commit hook report problems but never fail (adoption phase)
+# "enforce" = problems fail the build (once the team is ready)
+mode = "warn"
+
+[gates]
+# "local"  : each document is gated by its own upstream only (incremental, slice by slice) - recommended.
+# "global" : each layer is a milestone; check `stratum gate` before starting the next layer.
+mode = "local"
+vision_requires = ["vision", "goal", "persona"]
+analysis_requires = ["capability", "requirement", "nfr"]
+analysis_requires_kinds = []
+architecture_requires_kinds = []
+every_capability_has_service = true
+every_service_has_slo = true
+every_nfr_addressed = true
+every_must_requirement_has_task = true
+
+[nfr]
+required_categories = ["performance", "security"]
+allowed_categories = ["usability", "accessibility", "portability", "interoperability",
+                      "data-retention", "disaster-recovery", "capacity", "localization"]
+
+[work]
+# Branch name for a work item. Placeholders: {kind} {id} {slug}
+branch_pattern = "{kind}/{id}-{slug}"
+
+# Work kinds: feature, bugfix, improvement, dependency, performance, security, migration, infra,
+# hotfix and docs are built in. Override any key, or add your own kind with a template
+# .stratum/templates/work-<kind>.md and a table like this one:
+#
+# [work.kinds.experiment]
+# tier = 1
+# checkpoints = 1
+# traces = [["goal", "requirement"]]
+# sections = ["Hypothesis", "Success metric", "Acceptance criteria"]
+# fields = ["metric"]
+# evidence = ["Experiment results attached"]
+#
+# Example override: make dependency upgrades need two checkpoints.
+# [work.kinds.dependency]
+# checkpoints = 2
+
+[implementation]
+# Paths any task/work item may touch in addition to its own `scope`.
+always_allowed_paths = ["docs/40-delivery/**", "docs/questions/**", "docs/changes/**",
+                        "docs/**/work/**", "docs/**/tasks/**", "docs/**/validations/**",
+                        "docs/**/tests/**", "docs/**/readiness/**", "docs/**/questions/**",
+                        "docs/**/changes/**", "docs/**/releases/**",
+                        ".stratum/memory/**", ".stratum/approvals.jsonl", "STATUS.md", "CHANGELOG.md"]
+validator_must_differ_from_assignee = true
+tier0_requires_spec_validation = false
+
+[dependencies]
+# Added or upgraded packages must be listed in the approved work item's `packages:` field.
+require_declaration = true
+# Packages that may never be added.
+denied = []
+
+[radar]
+# Technology radar (adopt / trial / assess / hold) enforced by `stratum deps check` for new packages.
+file = ".stratum/tech-radar.toml"     # or "registry:tech-radar.toml"
+unlisted = "warn"                     # warn | error | ignore
+
+[contracts]
+# Breaking API/event changes need `breaking_change: true` + an approved change request.
+require_cr_for_breaking = true
+
+[contracts.checkers]
+# Commands with {base} and {head} file paths; exit code != 0 means breaking. Built-in: OpenAPI in JSON.
+# openapi = "oasdiff breaking {base} {head} --fail-on ERR"
+# proto = "buf breaking {head} --against {base}"
+
+[fitness]
+# Executable architecture rules, each tied to an ADR. Run by `stratum fitness run` (CI).
+# checks = [ { id = "no-cross-module-imports", adr = "ADR-0002", run = "npx depcruise src --validate" } ]
+checks = []
+
+[ops]
+slo_actuals = ".stratum/ops/slo-actuals.json"
+freeze_features_when_budget_exhausted = true
+
+[adoption]
+# Files ignored when measuring how much of the repository is covered by service documents.
+ignore = ["docs/**", ".stratum/**", ".github/**", ".gitlab/**", ".agents/**", ".claude/**", ".codex/**",
+          ".commandcode/**", ".puku-cli/**", ".gemini/**", ".cursor/**", ".kiro/**", ".opencode/**", ".windsurf/**", ".clinerules/**",
+          ".mcp.json", "opencode.json", ".aider.conf.yml", ".githooks/**", ".vscode/**", ".idea/**",
+          "**/node_modules/**", "**/vendor/**", "**/dist/**", "**/build/**", "**/*.md", ".gitignore", "LICENSE*"]
+
+[lint]
+# Unresolved placeholders: warning in proposed docs, error in approved docs. (Python regex)
+placeholder_patterns = ['\bTBD\b', '\bTODO\b', '\?\?\?', '\{\{[^}]*\}\}']
+
+[layout]
+# Where documents live.
+#   scoped  - governance/, product/, platform/, domains/<domain>/components/<component>/ (one folder per component,
+#             owned by its team; agents read only the component they work on)
+#   by-type - docs/20-analysis/requirements/, docs/30-architecture/decisions/, ... (Stratum 0.4 layout)
+# Move an existing project with `stratum migrate layout --to scoped --dry-run`.
+mode = "scoped"
+
+[quality]
+# Rounds before implementation. Each check: "warn" | "error" | "off".
+test_first = "warn"          # R4: failing acceptance tests + `stratum validation <ID> --kind test-first` before coding
+test_first_kinds = ["feature", "bugfix", "improvement", "performance", "security"]
+readiness = "warn"           # tier >= readiness_min_tier needs an approved readiness review (RDY) before coding
+readiness_min_tier = 2
+ambiguity = "warn"           # R1: vague words in requirements, NFRs, ADRs, test plans
+ambiguous_terms = ["fast", "quick", "easy", "user-friendly", "intuitive", "secure enough", "robust", "scalable",
+                   "as needed", "as appropriate", "etc", "and so on", "tbd", "todo", "maybe", "possibly",
+                   "should be fine", "hoyto", "mone hoy", "moto", "kichu ekta", "jodi lage", "pore dekha jabe",
+                   "jototuku dorkar"]
+decision_briefs = "warn"     # open questions need options + a recommendation
+horizons = ["now", "next", "later", "someday"]
+runway = "warn"              # next/later capabilities must be considered by some ADR
+
+# Which tools are wired lives in .stratum/adapters/enabled.json (`stratum tools add|remove`, `stratum tools list`).
+python = "auto"        # interpreter written into MCP configs: "auto", "python3", "python" or "py -3"
+mcp = true             # write the Stratum MCP server into each tool's MCP config
+agent_hooks = true     # write guard + session hooks for tools that support them
+
+# [adapters.skills_dirs]   # override where a tool's skills are copied, e.g.
+# copilot = ".github/skills"
+
+# A tool Stratum does not know yet (or `stratum tools custom <name> ...`):
+# [adapters.custom.mytool]
+# instructions = "MYTOOL.md"         # gets a short pointer to AGENTS.md
+# skills = ".mytool/skills"
+# agents_dir = ".mytool/agents"      # agents_format = claude | codex | commandcode | copilot | markdown
+# mcp_file = ".mytool/mcp.json"      # mcp_format = mcpServers | vscode | codex | opencode
+
+[guard]
+# Agent-side hooks (Claude Code, Codex, Command Code, Puku CLI, Gemini CLI, Cursor). git + CI enforce the same for all tools.
+protected = [".stratum/approvals.jsonl", ".github/workflows/stratum-approve.yml"]   # agents may never edit
+human_owned = [".stratum/config.toml", "CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS", ".githooks/**",
+               ".github/workflows/stratum.yml"]                                      # ask / deny
+scope = "warn"           # edits outside the current work item's scope: "warn" | "block" | "off"
+block_no_verify = true   # deny `git commit --no-verify`

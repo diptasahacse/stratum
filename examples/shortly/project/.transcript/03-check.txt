@@ -1,0 +1,3 @@
+$ stratum check FR-0001
+FR-0001 is NOT ready for approval:
+  - upstream CAP-0001 is not approved (proposed)

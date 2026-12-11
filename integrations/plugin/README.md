@@ -1,4 +1,4 @@
-# Stratum plugin 0.4.0
+# Stratum plugin 0.5.0
 
 One plugin folder for three tools:
 

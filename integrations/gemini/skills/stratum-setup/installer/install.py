@@ -156,6 +156,8 @@ def global_skill(dirs_arg):
             dirs.append(home / ".claude" / "skills")  # Claude Code reads only its own folder
         if (home / ".kiro").exists():
             dirs.append(home / ".kiro" / "skills")
+        if (home / ".puku-cli").exists() or shutil.which("puku-cli"):
+            dirs.append(home / ".puku-cli" / "skills")  # Puku CLI reads only its own folder
     for d in dirs:
         tgt = d / "stratum-setup"
         if tgt.exists():
@@ -171,7 +173,7 @@ def main():
     ap.add_argument("target", nargs="?", help="path to the repository")
     ap.add_argument("--tools", default="auto",
                     help="auto (detect, default), all, or a comma list of tool ids: agents, claude, claude-plugin, "
-                         "codex, commandcode, gemini, gemini-extension, cursor, copilot, opencode, kiro, windsurf, "
+                         "codex, commandcode, puku, gemini, gemini-extension, cursor, copilot, opencode, kiro, windsurf, "
                          "cline, aider (see `stratum tools list`)")
     ap.add_argument("--ci", choices=["github", "gitlab"], help="install CI pipelines (warn mode by default)")
     ap.add_argument("--hooks", action="store_true", help="install the git pre-commit hook")

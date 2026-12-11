@@ -128,6 +128,9 @@ branch_pattern = "{kind}/{id}-{slug}"
 [implementation]
 # Paths any task/work item may touch in addition to its own `scope`.
 always_allowed_paths = ["docs/40-delivery/**", "docs/questions/**", "docs/changes/**",
+                        "docs/**/work/**", "docs/**/tasks/**", "docs/**/validations/**",
+                        "docs/**/tests/**", "docs/**/readiness/**", "docs/**/questions/**",
+                        "docs/**/changes/**", "docs/**/releases/**",
                         ".stratum/memory/**", ".stratum/approvals.jsonl", "STATUS.md", "CHANGELOG.md"]
 validator_must_differ_from_assignee = true
 tier0_requires_spec_validation = false
@@ -164,7 +167,7 @@ freeze_features_when_budget_exhausted = true
 [adoption]
 # Files ignored when measuring how much of the repository is covered by service documents.
 ignore = ["docs/**", ".stratum/**", ".github/**", ".gitlab/**", ".agents/**", ".claude/**", ".codex/**",
-          ".commandcode/**", ".gemini/**", ".cursor/**", ".kiro/**", ".opencode/**", ".windsurf/**", ".clinerules/**",
+          ".commandcode/**", ".puku-cli/**", ".gemini/**", ".cursor/**", ".kiro/**", ".opencode/**", ".windsurf/**", ".clinerules/**",
           ".mcp.json", "opencode.json", ".aider.conf.yml", ".githooks/**", ".vscode/**", ".idea/**",
           "**/node_modules/**", "**/vendor/**", "**/dist/**", "**/build/**", "**/*.md", ".gitignore", "LICENSE*"]
 
@@ -172,7 +175,29 @@ ignore = ["docs/**", ".stratum/**", ".github/**", ".gitlab/**", ".agents/**", ".
 # Unresolved placeholders: warning in proposed docs, error in approved docs. (Python regex)
 placeholder_patterns = ['\bTBD\b', '\bTODO\b', '\?\?\?', '\{\{[^}]*\}\}']
 
-[adapters]
+[layout]
+# Where documents live.
+#   scoped  - governance/, product/, platform/, domains/<domain>/components/<component>/ (one folder per component,
+#             owned by its team; agents read only the component they work on)
+#   by-type - docs/20-analysis/requirements/, docs/30-architecture/decisions/, ... (Stratum 0.4 layout)
+# Move an existing project with `stratum migrate layout --to scoped --dry-run`.
+mode = "scoped"
+
+[quality]
+# Rounds before implementation. Each check: "warn" | "error" | "off".
+test_first = "warn"          # R4: failing acceptance tests + `stratum validation <ID> --kind test-first` before coding
+test_first_kinds = ["feature", "bugfix", "improvement", "performance", "security"]
+readiness = "warn"           # tier >= readiness_min_tier needs an approved readiness review (RDY) before coding
+readiness_min_tier = 2
+ambiguity = "warn"           # R1: vague words in requirements, NFRs, ADRs, test plans
+ambiguous_terms = ["fast", "quick", "easy", "user-friendly", "intuitive", "secure enough", "robust", "scalable",
+                   "as needed", "as appropriate", "etc", "and so on", "tbd", "todo", "maybe", "possibly",
+                   "should be fine", "hoyto", "mone hoy", "moto", "kichu ekta", "jodi lage", "pore dekha jabe",
+                   "jototuku dorkar"]
+decision_briefs = "warn"     # open questions need options + a recommendation
+horizons = ["now", "next", "later", "someday"]
+runway = "warn"              # next/later capabilities must be considered by some ADR
+
 # Which tools are wired lives in .stratum/adapters/enabled.json (`stratum tools add|remove`, `stratum tools list`).
 python = "auto"        # interpreter written into MCP configs: "auto", "python3", "python" or "py -3"
 mcp = true             # write the Stratum MCP server into each tool's MCP config
@@ -189,7 +214,7 @@ agent_hooks = true     # write guard + session hooks for tools that support them
 # mcp_file = ".mytool/mcp.json"      # mcp_format = mcpServers | vscode | codex | opencode
 
 [guard]
-# Agent-side hooks (Claude Code, Codex, Command Code, Gemini CLI, Cursor). git + CI enforce the same for all tools.
+# Agent-side hooks (Claude Code, Codex, Command Code, Puku CLI, Gemini CLI, Cursor). git + CI enforce the same for all tools.
 protected = [".stratum/approvals.jsonl", ".github/workflows/stratum-approve.yml"]   # agents may never edit
 human_owned = [".stratum/config.toml", "CODEOWNERS", ".github/CODEOWNERS", "docs/CODEOWNERS", ".githooks/**",
                ".github/workflows/stratum.yml"]                                      # ask / deny

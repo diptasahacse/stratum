@@ -1,0 +1,36 @@
+---
+title: বড় idea থেকে tested code
+---
+
+# বড় idea থেকে tested code (0.5)
+
+## Document কোথায় থাকে
+বড় project-এ সব requirement এক folder-এ রাখলে খুঁজে পাওয়া যায় না। তাই এখন প্রতিটা **component**-এর নিজের folder:
+`docs/domains/<domain>/components/<component>/` (ছোট project-এ `docs/components/<component>/`)। ভেতরে requirements,
+decisions, contracts, tests, work, validations সব। পুরো product-এর জিনিস (vision, capability) থাকে `docs/product/`-এ,
+শেয়ার করা সিদ্ধান্ত `docs/platform/`-এ। `stratum new requirement "..." --component checkout-api` দিলেই ঠিক জায়গায়
+যায়। পুরনো project সরাতে `stratum migrate layout` (ID আর approval বদলায় না)। `stratum codeowners` owner থেকে
+CODEOWNERS বানায়।
+
+## Horizon: সব ইচ্ছা মনে থাকে, কিন্তু আজ শুধু দরকারিটা
+User বলতে পারেন "Facebook-এর মতো auth চাই"। Agent প্রতিটা ইচ্ছাকে horizon-এ রাখে: `now` (signin, signup, reset
+password), `next` (MFA), `later` (OIDC, enterprise SSO), `someday`। শুধু `now` বিস্তারিত লেখা হয়। কিন্তু
+`later`-এর জন্য ADR-এ **runway** থাকে: আজকের design যেন সেগুলো আটকে না দেয়। `stratum map` পুরো ছবি দেখায়।
+
+## পুরোপুরি বোঝা: scenario, decision brief, playback
+Requirement-এর আগে agent ৭ ধরনের scenario বানায়: normal, edge, failure, abuse, scale, legal, future। যেটার উত্তর
+নেই সেটা প্রশ্ন হয়, কিন্তু সাথে থাকে option, প্রতিটার সুবিধা-অসুবিধা, agent-এর নিজের recommendation আর confidence।
+তারপর agent নিজের ভাষায় বলে কী বুঝেছে (playback), আপনি ঠিক করে দেন। সব লেখা থাকে `ELC` document-এ, যাতে পরে
+সবাই দেখে topic-টা কীভাবে ভাবা হয়েছিল।
+
+## Code-এর আগে সব জানা
+- অপ্রমাণিত ধারণা `ASM` হয়। ভুল প্রমাণ হলে lint দেখায় কোন কোন document এর উপর নির্ভর করেছিল।
+- পরিবর্তনের আগে `stratum impact <ID> --what-if`: কোন work, test, contract, component আর owner প্রভাবিত।
+- Tier 2+ কাজ শুরুর আগে approved **readiness review** (`RDY`): সব সিদ্ধান্ত, খোলা কিছু নেই, test plan, impact।
+
+## Testing round
+R1 document lint (অস্পষ্ট শব্দ যেমন "fast", "moto", "pore dekha jabe" ধরা পড়ে) → R2 critic review → R3 scenario
+walkthrough → R4 test-first (test আগে লেখা, code-এর আগে fail করে) → R5 code validation → R6 integration → R7 NFR test।
+Default-এ এগুলো warning; `.stratum/config.toml`-এর `[quality]`-এ `"error"` দিলে কঠিন gate হয়।
+
+বিস্তারিত: [Scoped layout](/concepts/layout), [16-stage lifecycle](/concepts/lifecycle), [Shaping and test-first](/concepts/shaping)।

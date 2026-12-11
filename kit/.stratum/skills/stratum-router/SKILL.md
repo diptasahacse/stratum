@@ -27,6 +27,8 @@ decide which part of the workflow it belongs to.
 |-----------------------|-------|
 | setup, existing codebase, adoption | `stratum-onboard` |
 | idea, problem, users, goals, why | `stratum-vision` |
+| a big idea, long- and short-term mixed, "what first?" | `stratum-shape` |
+| understanding a topic deeply, scenarios, "bujhecho?" | `stratum-elicit` |
 | how to realise it, requirements, feasibility, domain, compliance, journeys | `stratum-analysis` |
 | numbers: traffic, latency, uptime, capacity, cost | `stratum-nfr`, `stratum-reliability` |
 | services, data, consistency, scaling, security design | `stratum-architecture` |

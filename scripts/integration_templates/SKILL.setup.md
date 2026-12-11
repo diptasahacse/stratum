@@ -22,7 +22,7 @@ Run: `PY "SKILL_DIR/installer/install.py" "REPO" --dry-run --tools TOOLS`
 
 Choose TOOLS:
 - `auto` detects the tools this repository and machine use (recommended), or list them explicitly:
-  `claude`, `codex`, `commandcode`, `gemini`, `cursor`, `copilot`, `opencode`, `kiro`, `windsurf`, `cline`, `aider`.
+  `claude`, `codex`, `commandcode`, `puku`, `gemini`, `cursor`, `copilot`, `opencode`, `kiro`, `windsurf`, `cline`, `aider`.
 - You are running inside the **Stratum Claude Code plugin**? Add `claude-plugin` (the plugin already supplies
   skills, subagents and hooks, so `claude` is skipped). Inside the **Stratum Gemini CLI extension**? Add `gemini-extension`.
 - Any other agent that reads AGENTS.md is covered by the always-present `agents`.

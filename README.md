@@ -15,7 +15,7 @@ Stratum turns AI coding agents into a disciplined engineering organisation:
 - **Tool independent.** Rules are Markdown (`AGENTS.md` + Agent Skills). Enforcement is a single
   standard-library Python CLI plus git/CI. Each tool also gets its own features where it documents them:
   skills, subagents, an MCP server, guard and session hooks, and an in-tool plugin or extension. Claude Code,
-  Codex, Command Code, Gemini CLI, GitHub Copilot, Cursor, OpenCode, Kiro, Windsurf, Cline, Aider, Amp and
+  Codex, Command Code, Puku CLI, Gemini CLI, GitHub Copilot, Cursor, OpenCode, Kiro, Windsurf, Cline, Aider, Amp and
   any other AGENTS.md agent; unknown tools get a custom profile, an MCP snippet or a bootstrap prompt.
 - **Built for scale.** A registry for hundreds of repositories, namespaced IDs, cross-repo traces and
   impact, a service catalog and dependency graph, contract checks, risk-based approvals (groups, quorum,
@@ -36,7 +36,7 @@ copilot plugin marketplace add diptasahacse/stratum  && copilot plugin install s
 # Gemini CLI
 gemini extensions install ./integrations/gemini
 
-# Any tool with Agent Skills (Command Code, Cursor, OpenCode, Windsurf, Kiro, ...)
+# Any tool with Agent Skills (Command Code, Puku CLI, Cursor, OpenCode, Windsurf, Kiro, ...)
 python3 install.py --global-skill                    then say "set up Stratum here"
 
 # Straight into a repository (scripts, CI, fleets) - preview first, nothing in your code is touched
@@ -79,6 +79,19 @@ python3 .stratum/bin/stratum.py approve CON-0001        # terminal (needs a real
 | Engine | `.stratum/bin/stratum.py` | lint, gates, approvals, scope/deps/contracts checks, STATUS.md, search, federation, metrics |
 | Memory | `.stratum/memory/` | foundation facts (sourced), preferences, working state, generated indexes |
 | Control | `.stratum/approvals.jsonl`, CI, CODEOWNERS | human approvals with content hashes; append-only; enforced in CI |
+
+### New in 0.5
+
+- **Component-scoped docs**: `docs/domains/<domain>/components/<component>/` holds everything about one component
+  (requirements, decisions, contracts, tests, work, validations); `product/`, `platform/`, `governance/` hold the
+  rest. `stratum migrate layout` moves an existing project; `stratum codeowners` derives CODEOWNERS.
+- **16-stage lifecycle** (`stratum lifecycle`) with new document types: strategy, research, elicitation,
+  assumption, release plan, domain, contract, UX flow, cross-component change, test plan, readiness, integration,
+  release, runbook, incident, outcome, retro, waiver.
+- **Shaping**: horizons (now/next/later/someday), `stratum map`, runway for later capabilities.
+- **No guessing, by design**: scenarios of seven kinds, decision briefs with the agent's recommendation, a playback,
+  and an elicitation record of how each topic was understood.
+- **Before code**: assumptions, `stratum impact --what-if`, readiness reviews and test-first validation rounds.
 
 ## Repository layout
 

@@ -7,6 +7,8 @@ version: 1.0.0
 owner: {{owner}}
 priority: {{priority}}
 traces: {{traces}}
+horizon: {{horizon}}
+depends_on: []
 summary: "{{what the business can do, in one line}}"
 ---
 

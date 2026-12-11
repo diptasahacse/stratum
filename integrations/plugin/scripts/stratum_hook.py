@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-BUNDLED_VERSION = "0.4.0"
+BUNDLED_VERSION = "0.5.0"
 PROJECT_ENV = ("CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR", "COMMANDCODE_PROJECT_DIR")
 
 

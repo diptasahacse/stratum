@@ -33,3 +33,11 @@ Approved FRs/NFRs, ADRs, service documents, contracts, and the slice/milestone t
 
 ## Done when
 `stratum gate 4` shows every must-have FR covered by approved work for the chosen slice.
+
+## Readiness review (before Build)
+For every slice of tier 2+ work: `stratum new readiness "<slice>" --traces <WI/XCH IDs>` listing every
+decision (ADR/FR/Q IDs), open items (must be empty, or a `spike`), assumptions (ASM) and their status, the
+test plan (TPL) with failing acceptance tests, and `stratum impact --what-if` results. The human approves it;
+only then does Build start. Unknowns that thinking cannot settle become `stratum new work "..." --kind spike`.
+Work that spans components: `stratum new xchange` at product level, one child work item per component,
+contracts first.

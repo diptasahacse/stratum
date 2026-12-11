@@ -1,0 +1,12 @@
+$ stratum next
+Stratum - what to do next
+
+Autonomy: vision=propose, analysis=propose, architecture=propose, planning=propose, work_intake=propose, implementation=act, open_pr=act
+  (ask = ask before drafting; propose = draft, then ask for approval; act = do it inside the approved scope)
+Language: discussion=mirror (mirror = reply in the user's own mix of Bangla/English), documents=en, technical terms in English=True
+
+1. Earliest open layer gate: 3 Architecture (1 item(s)). Skill: stratum-architecture + stratum-decision + stratum-reliability
+     - SVC-0001 has no approved SLO
+
+Gate mode 'local': any slice may proceed once its own upstream documents are approved.
+New request from the user (feature, bug, refactor, upgrade, optimisation, ...)? Use skill stratum-work.

@@ -1,0 +1,27 @@
+$ stratum lifecycle --component links-service
+Lifecycle - component links-service (16 stages, 5 phases)
+
+Discover
+   1. Product strategy & discovery                 product                    -      strategy
+   2. Research & problem analysis                  product                    done   research, elicitation
+   3. Product vision & definition                  product                    -      vision, goal, persona
+   4. Feasibility & risk assessment                product                    -      analysis, risk, assumption
+Define
+   5. Requirements engineering                     product/component          done   capability, requirement, nfr
+   6. Scope & release planning                     product                    -      release-plan
+Design
+   7. System architecture & technical design       platform/domain/component  done   domain, service, architecture, adr, contract, slo
+   8. UX/UI & interaction design                   component                  -      ux-flow
+Build
+   9. Development planning & task orchestration    component                  -      xchange, readiness, work, task
+  10. Agentic implementation                       component                  -      validation
+  11. Verification & quality engineering           component                  -      test-plan
+  12. Integration & system validation              domain/product             -      integration
+Run & evolve
+  13. Release & deployment                         component                  -      release
+  14. Operations & monitoring                      component                  -      runbook, incident
+  15. Continuous improvement & evolution           product                    -      outcome, retro, change
+Everywhere
+  16. Knowledge & governance                       all                        0/1    constitution, waiver, question
+
+Each work kind walks only the stages it needs (stratum-work skill); profiles decide what is mandatory.

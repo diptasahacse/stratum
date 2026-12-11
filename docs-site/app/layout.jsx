@@ -13,8 +13,8 @@ export const metadata = {
 }
 
 const banner = (
-  <Banner storageKey="stratum-0.4">
-    Stratum 0.4: install in any AI tool - Claude Code, Codex, Command Code, Gemini CLI, Copilot, Cursor and more.
+  <Banner storageKey="stratum-0.5">
+    Stratum 0.5: component-scoped docs, a 16-stage lifecycle, horizons, decision briefs and test-first rounds.
   </Banner>
 )
 

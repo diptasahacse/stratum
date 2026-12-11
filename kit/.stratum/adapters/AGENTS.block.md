@@ -79,8 +79,18 @@ implement, validate, open the PR with `stratum pr body`.
 Role definitions live in `.stratum/agents/`. When acting as a role, read its file first.
 
 ## Enforcement and tools
-Some tools run Stratum hooks (Claude Code, Codex, Command Code, Gemini CLI, Cursor): they add the project
+Some tools run Stratum hooks (Claude Code, Codex, Command Code, Puku CLI, Gemini CLI, Cursor): they add the project
 state at session start and deny protected actions. If a hook denies something, do not work around it with
 another tool or command; tell the user which rule applies. The git pre-commit hook and CI check the same
 rules for every tool. If you cannot run shell commands, use the `stratum` MCP tools when available;
 otherwise tell the user the exact command to run and wait for its output.
+
+## Before code: shape, elicit, decide, test
+- Big or mixed ideas: sort into horizons (now/next/later/someday), build the capability map (`stratum map`),
+  agree the `now` slice (skill `stratum-shape`). Go deep on `now` only.
+- Understand each topic with scenarios and a playback, and keep the elicitation record (skill `stratum-elicit`).
+- Never ask an empty question: options with trade-offs, your recommendation and confidence (decision brief).
+- Before Build: an approved readiness review (tier 2+), assumptions recorded, `stratum impact <ID> --what-if`
+  for changes, failing acceptance tests validated (`--kind test-first`).
+- Scoped layout: each component's documents live in its folder; read only the component you work on plus
+  the product/platform documents it traces.

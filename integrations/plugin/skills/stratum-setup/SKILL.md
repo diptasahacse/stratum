@@ -5,7 +5,7 @@ description: Install, upgrade or check the Stratum workflow (documentation-first
 
 # Stratum setup (any tool, any repository)
 
-This skill installs Stratum 0.4.0. Its installer ships inside this skill's folder:
+This skill installs Stratum 0.5.0. Its installer ships inside this skill's folder:
 `installer/install.py` (Python 3.9+, standard library only) with the kit in `installer/kit.zip`.
 Below, `SKILL_DIR` is the folder that contains this SKILL.md (your tool shows its path when it loads the skill).
 
@@ -22,7 +22,7 @@ Run: `PY "SKILL_DIR/installer/install.py" "REPO" --dry-run --tools TOOLS`
 
 Choose TOOLS:
 - `auto` detects the tools this repository and machine use (recommended), or list them explicitly:
-  `claude`, `codex`, `commandcode`, `gemini`, `cursor`, `copilot`, `opencode`, `kiro`, `windsurf`, `cline`, `aider`.
+  `claude`, `codex`, `commandcode`, `puku`, `gemini`, `cursor`, `copilot`, `opencode`, `kiro`, `windsurf`, `cline`, `aider`.
 - You are running inside the **Stratum Claude Code plugin**? Add `claude-plugin` (the plugin already supplies
   skills, subagents and hooks, so `claude` is skipped). Inside the **Stratum Gemini CLI extension**? Add `gemini-extension`.
 - Any other agent that reads AGENTS.md is covered by the always-present `agents`.
@@ -41,7 +41,7 @@ constitution `CON-0001` needs the human's approval - give them the exact command
 `PY .stratum/bin/stratum.py approve CON-0001` (run by them in a terminal), never run it yourself.
 
 ## 4. Upgrade or repair (REPO/.stratum exists)
-- Compare versions: `PY .stratum/bin/stratum.py --version` vs 0.4.0 (this skill).
+- Compare versions: `PY .stratum/bin/stratum.py --version` vs 0.5.0 (this skill).
 - Older: preview with `PY "SKILL_DIR/installer/install.py" "REPO" --upgrade --dry-run`, ask, then
   `PY "SKILL_DIR/installer/install.py" "REPO" --upgrade`. Config, memory, approvals and documents are never touched.
 - Same version: run `PY .stratum/bin/stratum.py doctor` and fix what it reports (`stratum sync` re-wires tools;

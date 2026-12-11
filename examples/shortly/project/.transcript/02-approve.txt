@@ -1,0 +1,5 @@
+$ stratum approve CON-0001   (by dipta)
+
+Approving 1 document(s) as 'dipta' via terminal:
+  - CON-0001     constitution proposed   Project constitution   [sha256:b2b40158d2939f5fe22c]
+Recorded 1 approval(s). STATUS.md and the index were refreshed.

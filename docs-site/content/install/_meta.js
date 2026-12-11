@@ -3,6 +3,7 @@ export default {
   'claude-code': 'Claude Code',
   codex: 'OpenAI Codex',
   'command-code': 'Command Code',
+  puku: 'Puku CLI',
   'gemini-cli': 'Gemini CLI',
   copilot: 'GitHub Copilot',
   cursor: 'Cursor',

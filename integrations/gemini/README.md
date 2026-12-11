@@ -1,4 +1,4 @@
-# Stratum extension for Gemini CLI 0.4.0
+# Stratum extension for Gemini CLI 0.5.0
 
 Install from a local copy of the Stratum repository:
 

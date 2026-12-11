@@ -1,7 +1,7 @@
 {
   "name": "stratum",
   "displayName": "Stratum",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Documentation-first, human-approved agentic workflow for enterprise-scale software: vision, analysis, NFRs, architecture and decisions documented and approved before code; every change (feature, bug, refactor, upgrade, optimisation) becomes a validated pull request.",
   "author": {
     "name": "Stratum maintainers"
@@ -29,6 +29,7 @@
     "./claude/agents/librarian.md",
     "./claude/agents/orchestrator.md",
     "./claude/agents/planner.md",
+    "./claude/agents/product-strategist.md",
     "./claude/agents/validator.md",
     "./claude/agents/vision-steward.md"
   ],

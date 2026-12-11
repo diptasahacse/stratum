@@ -33,3 +33,13 @@ is not evidence.
 - The validation is tied to the content hash of the item. If the item changes, validate again.
 - Do not fix the code yourself during a validation. Report it.
 - After two failed validations on the same item, escalate to the human with a summary.
+
+## Rounds before and after code
+| Round | Command | Checks |
+|---|---|---|
+| R1 doc lint | `stratum lint` | completeness, measurable NFRs, ambiguous words (AMBIGUOUS) |
+| R2 critic | `stratum validation <ID> --kind doc-review` | contradictions, missing edge cases, decision briefs |
+| R3 walkthrough | `stratum validation <ID> --kind walkthrough` | every elicitation scenario answered by approved docs |
+| R4 test-first | `stratum validation <ID> --kind test-first` | every AC has a test, tests fail before the code |
+| R5-R7 | `--kind code`, `stratum new integration`, NFR tests | code, cross-component flows, non-functional |
+Spec validation still precedes implementation; test-first sits between spec validation and coding.

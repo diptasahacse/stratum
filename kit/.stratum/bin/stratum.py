@@ -28,7 +28,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 # =====================================================================================
 # Registry: layers, document types, statuses, required sections
@@ -72,10 +72,43 @@ TYPES = {
     "validation": {"prefix": "VAL", "layer": 5, "dir": "40-delivery/validations", "requires": []},
     "question": {"prefix": "Q", "layer": None, "dir": "questions", "requires": []},
     "change": {"prefix": "CR", "layer": None, "dir": "changes", "requires": []},
+    # 0.5: the 16-stage lifecycle (product -> component -> run -> evolve) and shaping
+    "strategy": {"prefix": "STRAT", "layer": 1, "dir": "10-vision/strategy", "requires": []},
+    "research": {"prefix": "RES", "layer": 1, "dir": "10-vision/research", "requires": []},
+    "elicitation": {"prefix": "ELC", "layer": 1, "dir": "10-vision/elicitation",
+                    "requires": [["vision", "goal", "capability", "strategy", "requirement", "persona"]]},
+    "assumption": {"prefix": "ASM", "layer": 2, "dir": "20-analysis/assumptions", "requires": []},
+    "release-plan": {"prefix": "RPL", "layer": 2, "dir": "20-analysis/releases", "requires": [["capability", "goal"]]},
+    "domain": {"prefix": "DOM", "layer": 3, "dir": "30-architecture/domains", "requires": []},
+    "contract": {"prefix": "CTR", "layer": 3, "dir": "30-architecture/contracts", "requires": [["service"]]},
+    "ux-flow": {"prefix": "UXF", "layer": 3, "dir": "30-architecture/ux",
+                "requires": [["requirement", "capability", "persona"]]},
+    "xchange": {"prefix": "XCH", "layer": 4, "dir": "40-delivery/changes",
+                "requires": [["capability", "requirement", "goal", "change", "release-plan"]]},
+    "test-plan": {"prefix": "TPL", "layer": 4, "dir": "40-delivery/tests",
+                  "requires": [["requirement", "work", "nfr", "capability", "xchange"]]},
+    "readiness": {"prefix": "RDY", "layer": 4, "dir": "40-delivery/readiness",
+                  "requires": [["work", "xchange", "initiative", "capability", "requirement"]]},
+    "integration": {"prefix": "IVAL", "layer": 5, "dir": "40-delivery/integration",
+                    "requires": [["xchange", "contract", "work", "capability"]]},
+    "release": {"prefix": "RLS", "layer": 5, "dir": "50-operations/releases",
+                "requires": [["work", "release-plan", "xchange", "service"]]},
+    "runbook": {"prefix": "RBK", "layer": None, "dir": "50-operations/runbooks", "requires": [["service"]]},
+    "incident": {"prefix": "INC", "layer": None, "dir": "50-operations/incidents", "requires": [["service"]]},
+    "outcome": {"prefix": "OUT", "layer": None, "dir": "60-evolution/outcomes",
+                "requires": [["goal", "release-plan", "capability"]]},
+    "retro": {"prefix": "RETRO", "layer": None, "dir": "60-evolution/retros", "requires": []},
+    "waiver": {"prefix": "WVR", "layer": None, "dir": "00-governance/waivers",
+               "requires": [["adr", "architecture", "constitution", "nfr"]]},
 }
 TYPE_ALIASES = {"fr": "requirement", "req": "requirement", "q": "question", "cr": "change", "con": "constitution",
                 "vis": "vision", "per": "persona", "cap": "capability", "ana": "analysis", "arc": "architecture",
-                "svc": "service", "val": "validation", "wi": "work", "feature": "work"}
+                "svc": "service", "val": "validation", "wi": "work", "feature": "work",
+                "component": "service", "cmp": "service", "dom": "domain", "strat": "strategy", "res": "research",
+                "elc": "elicitation", "asm": "assumption", "rpl": "release-plan", "ctr": "contract", "uxf": "ux-flow",
+                "ux": "ux-flow", "xch": "xchange", "cross-change": "xchange", "tpl": "test-plan", "rdy": "readiness",
+                "ival": "integration", "rls": "release", "rbk": "runbook", "inc": "incident", "out": "outcome",
+                "wvr": "waiver"}
 
 DEFAULT_STATUSES = ["draft", "proposed", "approved", "superseded", "rejected", "deprecated"]
 EXEC_STATUSES = ["draft", "proposed", "approved", "in-progress", "in-review", "done", "blocked", "cancelled"]
@@ -87,6 +120,12 @@ STATUSES = {
     "question": ["open", "answered", "closed"],
     "risk": ["open", "mitigating", "accepted", "closed"],
     "validation": ["pending", "final"],
+    "integration": ["pending", "final"],
+    "assumption": ["open", "validated", "invalidated", "closed"],
+    "incident": ["open", "mitigated", "resolved", "closed"],
+    "release": EXEC_STATUSES + ["rolled-back"],
+    "retro": ["draft", "final"],
+    "research": ["draft", "final", "superseded"],
 }
 APPROVED_LIKE = {"approved", "superseded", "deprecated", "in-progress", "in-review", "done", "implemented"}
 RETIRED = {"superseded", "deprecated", "rejected", "cancelled", "closed"}
@@ -113,6 +152,24 @@ REQUIRED_SECTIONS = {
     "validation": ["Checklist", "Verdict"],
     "question": ["Question", "Context"],
     "change": ["Motivation", "Proposed change", "Impact"],
+    "strategy": ["Why", "Problem space", "Bets", "Success measures"],
+    "research": ["Questions", "Method", "Findings", "Implications"],
+    "elicitation": ["Topic", "Scenarios", "Questions and answers", "Playback", "Decisions"],
+    "assumption": ["Assumption", "Depends on it", "How to validate"],
+    "release-plan": ["Release goal", "In scope", "Out of scope", "Sequencing"],
+    "domain": ["Purpose", "Boundaries", "Components"],
+    "contract": ["Interface", "Consumers", "Versioning", "Compatibility"],
+    "ux-flow": ["User goal", "Flow", "States", "Accessibility"],
+    "xchange": ["Request", "Components", "Sequencing", "Contracts"],
+    "test-plan": ["Scope", "Acceptance tests", "Scenario coverage", "Non-functional tests"],
+    "readiness": ["Decisions", "Open items", "Assumptions", "Test plan", "Sign-off"],
+    "integration": ["Flows tested", "Contracts", "Results", "Verdict"],
+    "release": ["Contents", "Rollout", "Migrations", "Feature flags", "Rollback plan"],
+    "runbook": ["When to use", "Steps", "Verification", "Escalation"],
+    "incident": ["Summary", "Timeline", "Impact", "Resolution"],
+    "outcome": ["Expected", "Measured", "Learnings", "Follow-ups"],
+    "retro": ["What went well", "What did not", "Actions"],
+    "waiver": ["Rule", "Exception", "Reason", "Mitigation"],
 }
 KIND_SECTIONS = {
     ("analysis", "capacity"): ["Inputs", "Estimates"],
@@ -130,6 +187,10 @@ HASH_EXCLUDED_KEYS = {"status", "superseded_by", "assignee", "updated", "pr", "p
 # Work kinds are data: every key can be overridden or extended in .stratum/config.toml
 # under [work.kinds.<kind>]. Add a kind = add a template (work-<kind>.md) + a config table.
 DEFAULT_WORK_KINDS = {
+    "spike": {"tier": 1, "checkpoints": 1,
+              "traces": [["question", "assumption", "adr", "requirement", "capability", "nfr"]],
+              "sections": ["Question to answer", "Time box", "Expected decision"], "fields": [],
+              "evidence": ["The answer or decision is recorded and traced; no production code is merged"]},
     "feature": {"tier": 2, "checkpoints": 2, "traces": [["requirement", "capability", "change", "initiative"]],
                 "sections": ["Goal", "Acceptance criteria", "Test plan"], "fields": [],
                 "evidence": ["Every acceptance criterion has a passing automated test"]},
@@ -175,7 +236,9 @@ DEFAULT_CONFIG = {
                 "require_namespace": False, "commit_generated": True, "extends": []},
     "approval": {
         "required": ["constitution", "vision", "goal", "persona", "analysis", "capability", "requirement",
-                     "nfr", "architecture", "adr", "service", "slo", "work", "task", "change"],
+                     "nfr", "architecture", "adr", "service", "slo", "work", "task", "change", "strategy",
+                     "elicitation", "release-plan", "domain", "contract", "ux-flow", "xchange", "test-plan",
+                     "readiness", "release", "outcome", "waiver"],
         "require_approved_upstream": True,
         "tier0_tasks_need_record": False,
         "channels": ["terminal", "pr"],
@@ -220,13 +283,16 @@ DEFAULT_CONFIG = {
     "work": {"kinds": DEFAULT_WORK_KINDS, "branch_pattern": "{kind}/{id}-{slug}"},
     "implementation": {
         "always_allowed_paths": ["docs/40-delivery/**", "docs/questions/**", "docs/changes/**",
+                                 "docs/**/work/**", "docs/**/tasks/**", "docs/**/validations/**",
+                                 "docs/**/tests/**", "docs/**/readiness/**", "docs/**/questions/**",
+                                 "docs/**/changes/**", "docs/**/releases/**",
                                  ".stratum/memory/**", ".stratum/approvals.jsonl", "STATUS.md", "CHANGELOG.md"],
         "validator_must_differ_from_assignee": True,
         "tier0_requires_spec_validation": False,
     },
     "dependencies": {"require_declaration": True, "denied": []},
     "adoption": {"ignore": ["docs/**", ".stratum/**", ".github/**", ".gitlab/**", ".agents/**", ".claude/**",
-                            ".codex/**", ".commandcode/**", ".gemini/**", ".cursor/**", ".kiro/**", ".opencode/**",
+                            ".codex/**", ".commandcode/**", ".puku-cli/**", ".gemini/**", ".cursor/**", ".kiro/**", ".opencode/**",
                             ".windsurf/**", ".clinerules/**", ".mcp.json", "opencode.json", ".aider.conf.yml",
                             ".githooks/**", ".vscode/**", ".idea/**", "**/node_modules/**", "**/vendor/**",
                             "**/dist/**", "**/build/**", "**/*.md", ".gitignore", "LICENSE*"]},
@@ -235,6 +301,24 @@ DEFAULT_CONFIG = {
     # Tool wiring. skills_dirs overrides a tool's skills folder; python pins the interpreter written into MCP
     # configs ("auto" = first Python 3.9+ found at sync time); agent_hooks / mcp switch those parts off.
     "adapters": {"skills_dirs": {}, "python": "auto", "mcp": True, "agent_hooks": True, "custom": {}},
+    # Where documents live. by-type: docs/20-analysis/requirements/... (0.4 layout). scoped: governance/,
+    # product/, platform/, domains/<domain>/components/<component>/... - see `stratum migrate layout`.
+    "layout": {"mode": "by-type"},
+    # Shaping and quality rounds before implementation (decision depth, test-first). "warn" | "error" | "off".
+    "quality": {
+        "test_first": "warn",
+        "test_first_kinds": ["feature", "bugfix", "improvement", "performance", "security"],
+        "readiness": "warn",
+        "readiness_min_tier": 2,
+        "ambiguity": "warn",
+        "ambiguous_terms": ["fast", "quick", "easy", "user-friendly", "intuitive", "secure enough", "robust",
+                            "scalable", "as needed", "as appropriate", "etc", "and so on", "tbd", "todo", "maybe",
+                            "possibly", "should be fine", "hoyto", "mone hoy", "moto", "kichu ekta", "jodi lage",
+                            "pore dekha jabe", "jototuku dorkar"],
+        "decision_briefs": "warn",
+        "horizons": ["now", "next", "later", "someday"],
+        "runway": "warn",
+    },
     # What the agent-side hooks enforce (Claude Code, Codex, Command Code, Gemini CLI, Cursor). The git hook and
     # CI enforce the same rules for every tool.
     "guard": {
@@ -258,6 +342,15 @@ ROUTES = {
         "vision", "mission", "product idea", "idea", "why build", "problem statement", "target users", "north star",
         "goal", "goals", "what we want to build", "business goal", "ki banabo", "keno banabo", "lokkho", "uddesho",
         "amar idea", "kader jonno", "ভিশন", "কাদের জন্য", "লক্ষ্য", "উদ্দেশ্য", "আইডিয়া", "কি বানাব", "কেন বানাব"]},
+    "shape": {"skill": "stratum-shape", "signals": [
+        "what first", "build first", "first release", "mvp", "roadmap", "long term", "short term", "phase 1",
+        "big idea", "facebook level", "google level", "eventually", "one day", "later on", "initially",
+        "prothome", "age ki", "ekhon ki ki", "ekhon kori", "pore korbo", "long term e", "short term e", "dhape dhape",
+        "প্রথমে", "পরে করব", "ধাপে ধাপে", "শুরুতে"]},
+    "elicit": {"skill": "stratum-elicit", "signals": [
+        "scenario", "scenarios", "edge case", "edge cases", "deep dive", "think through", "what if the user",
+        "bujhecho", "bujhte parcho", "sob dik", "ki ki hote pare", "jodi user", "দৃশ্যপট", "কি কি হতে পারে",
+        "বুঝেছ"]},
     "analysis": {"skill": "stratum-analysis", "signals": [
         "requirement", "requirements", "user story", "use case", "acceptance criteria", "feasibility", "feasible",
         "domain", "bounded context", "competitor", "market", "compliance", "regulation", "journey", "analysis",
@@ -969,6 +1062,10 @@ class Doc:
         return TYPES.get(self.type, {}).get("layer")
 
     @property
+    def horizon(self):
+        return str(self.get("horizon") or "").strip().lower()
+
+    @property
     def retroactive(self):
         return str(self.get("origin") or "").strip().lower() == "retroactive"
 
@@ -1633,8 +1730,8 @@ def run_lint(p: Project, base=None):
             verdict = str(d.get("verdict")).lower()
             if not tgt or tgt.type not in ("task", "work"):
                 add("error", "VALIDATION_TARGET", w, "target must be an existing task or work item")
-            if str(d.get("kind")).lower() not in ("spec", "code"):
-                add("error", "VALIDATION_KIND", w, "kind must be 'spec' or 'code'")
+            if str(d.get("kind")).lower() not in VALIDATION_KINDS:
+                add("error", "VALIDATION_KIND", w, "kind must be one of " + ", ".join(VALIDATION_KINDS))
             if verdict not in ("pending", "pass", "fail"):
                 add("error", "VALIDATION_VERDICT", w, "verdict must be pending, pass or fail")
             if field_empty(d.get("validator")) and verdict in ("pass", "fail"):
@@ -1737,6 +1834,7 @@ def run_lint(p: Project, base=None):
                 drift += 1
         if drift:
             add("warn", "ADAPTER_DRIFT", sd, f"{drift} skill(s) out of sync with .stratum/skills - run `stratum sync`")
+    lint_v05(p, add)
     return issues
 
 
@@ -1778,6 +1876,8 @@ def gate_check(p: Project, layer: int):
             if d.priority == "must" and not p.is_approved(d):
                 R.append(f"must-have {d.id} not approved ({d.status})")
         for c in A("capability"):
+            if cap_horizon(p, c) in ("next", "later", "someday"):
+                continue  # specified when it moves to 'now'; runway lint covers it meanwhile
             if not p.downstream(c.id, ("requirement",)):
                 R.append(f"{c.id} has no functional requirements")
     elif layer == 3:
@@ -1793,6 +1893,8 @@ def gate_check(p: Project, layer: int):
                 R.append(f"{d.id} awaiting approval")
         if g["every_capability_has_service"]:
             for c in A("capability"):
+                if cap_horizon(p, c) in ("next", "later", "someday"):
+                    continue
                 if not p.downstream(c.id, ("service",), approved_only=True):
                     R.append(f"{c.id} is not served by an approved service")
         if g["every_service_has_slo"]:
@@ -2183,6 +2285,17 @@ TOOL_PROFILES = {
         "notes": ["Copilot CLI keeps MCP servers in ~/.copilot/mcp-config.json: add Stratum once with /mcp add "
                   "(values from `stratum mcp-config --absolute`)."],
     },
+    "puku": {
+        "name": "Puku CLI", "aliases": ["puku-cli", "puku.sh"],
+        "detect": [".puku-cli"], "bins": ["puku-cli"],
+        "skills": ".puku-cli/skills",
+        "agents": {"dir": ".puku-cli/agents", "format": "commandcode"},
+        "mcp": {"file": ".mcp.json", "format": "mcpServers"},
+        "hooks": {"file": ".puku-cli/settings.json", "format": "puku"},
+        "docs": "https://puku.sh/docs/puku-cli/hooks",
+        "notes": ["Puku's docs name no instructions file, so the SessionStart hook tells it to read AGENTS.md. "
+                  "Check the MCP server with `puku-cli mcp list`."],
+    },
     "opencode": {
         "name": "OpenCode", "aliases": ["open-code"],
         "detect": [".opencode", "opencode.json", "opencode.jsonc"], "bins": ["opencode"],
@@ -2227,7 +2340,8 @@ ENGINE_REL = ".stratum/bin/stratum.py"
 _SHELL_TOOLS = {"bash", "powershell", "shell", "shell_command", "run_shell_command", "exec_command", "local_shell",
                 "terminal", "run_terminal_cmd", "execute_command"}
 _EDIT_TOOLS = {"write", "edit", "multiedit", "notebookedit", "apply_patch", "write_file", "edit_file", "replace",
-               "create_file", "str_replace_based_edit_tool", "str_replace_editor", "search_replace"}
+               "create_file", "str_replace_based_edit_tool", "str_replace_editor", "search_replace", "fileedit",
+               "filewrite"}
 
 
 def tool_profiles(cfg):
@@ -2339,6 +2453,7 @@ HOOK_SCRIPT = {
     "commandcode": ENGINE_REL,
     "gemini": ENGINE_REL,
     "cursor": ENGINE_REL,
+    "puku": "$(git rev-parse --show-toplevel)/" + ENGINE_REL,
 }
 
 
@@ -2358,6 +2473,10 @@ def hook_config(fmt, script=None):
         return {"SessionStart": [{"matcher": "startup|resume", "hooks": [h("session-start", 30)]}],
                 "UserPromptSubmit": [{"hooks": [h("prompt", 15)]}],
                 "PreToolUse": [{"matcher": "Bash|apply_patch|Edit|Write", "hooks": [h("guard", 15)]}]}
+    if fmt == "puku":
+        return {"SessionStart": [{"hooks": [h("session-start", 30)]}],
+                "UserPromptSubmit": [{"hooks": [h("prompt", 15)]}],
+                "PreToolUse": [{"matcher": "Bash|FileEdit|FileWrite", "hooks": [h("guard", 15)]}]}
     if fmt == "commandcode":
         return {"SessionStart": [{"hooks": [h("session-start", 30)]}],
                 "PreToolUse": [{"matcher": "shell|write|edit", "hooks": [h("guard", 15)]}]}
@@ -2828,6 +2947,9 @@ def guard_check(p, agent, data):
 def emit_context(agent, event, text):
     if not text or agent == "cursor":
         return ""
+    if agent == "puku" and event == "SessionStart":
+        text = ("Before anything else, read AGENTS.md at the repository root and follow it for this whole session "
+                "(Puku CLI does not load it by itself).\n" + text)
     return json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text[:9500]}},
                       ensure_ascii=False)
 
@@ -2841,6 +2963,10 @@ def emit_guard(agent, verdict):
         return ""
     if agent == "gemini":
         return json.dumps({"decision": "deny", "reason": reason})
+    if agent == "puku":
+        return json.dumps({"decision": "block", "reason": reason,
+                           "hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                                  "permissionDecisionReason": reason}})
     if agent == "cursor":
         return json.dumps({"permission": decision, "user_message": reason, "agent_message": reason})
     if decision == "ask" and agent != "claude":
@@ -3204,6 +3330,523 @@ def cmd_doctor(p, a):
 
 
 # =====================================================================================
+# 0.5: scopes (product / platform / domain / component / module), the 16-stage lifecycle,
+# shaping (horizons, elicitation, decision briefs, assumptions, readiness) and test-first rounds
+# =====================================================================================
+
+VALIDATION_KINDS = ("spec", "code", "doc-review", "walkthrough", "test-first")
+
+LIFECYCLE = [
+    # (number, phase, stage, scope, document types)
+    (1, "Discover", "Product strategy & discovery", "product", ["strategy"]),
+    (2, "Discover", "Research & problem analysis", "product", ["research", "elicitation"]),
+    (3, "Discover", "Product vision & definition", "product", ["vision", "goal", "persona"]),
+    (4, "Discover", "Feasibility & risk assessment", "product", ["analysis", "risk", "assumption"]),
+    (5, "Define", "Requirements engineering", "product/component", ["capability", "requirement", "nfr"]),
+    (6, "Define", "Scope & release planning", "product", ["release-plan"]),
+    (7, "Design", "System architecture & technical design", "platform/domain/component",
+     ["domain", "service", "architecture", "adr", "contract", "slo"]),
+    (8, "Design", "UX/UI & interaction design", "component", ["ux-flow"]),
+    (9, "Build", "Development planning & task orchestration", "component", ["xchange", "readiness", "work", "task"]),
+    (10, "Build", "Agentic implementation", "component", ["validation"]),
+    (11, "Build", "Verification & quality engineering", "component", ["test-plan"]),
+    (12, "Build", "Integration & system validation", "domain/product", ["integration"]),
+    (13, "Run & evolve", "Release & deployment", "component", ["release"]),
+    (14, "Run & evolve", "Operations & monitoring", "component", ["runbook", "incident"]),
+    (15, "Run & evolve", "Continuous improvement & evolution", "product", ["outcome", "retro", "change"]),
+    (16, "Everywhere", "Knowledge & governance", "all", ["constitution", "waiver", "question"]),
+]
+
+COMPONENT_SUBDIR = {
+    "requirement": "requirements", "nfr": "nfr", "adr": "decisions", "architecture": "architecture",
+    "slo": "reliability", "contract": "contracts", "ux-flow": "ux", "work": "work", "task": "tasks",
+    "validation": "validations", "test-plan": "tests", "readiness": "readiness", "release": "releases",
+    "runbook": "runbooks", "incident": "incidents", "question": "questions", "change": "changes",
+    "assumption": "assumptions", "analysis": "analysis", "risk": "risks", "integration": "integration",
+    "elicitation": "elicitation", "capability": "capabilities",
+}
+PRODUCT_SUBDIR = {
+    "strategy": "strategy", "research": "research", "vision": "vision", "goal": "vision/goals",
+    "persona": "vision/personas", "analysis": "feasibility", "capability": "capabilities",
+    "requirement": "requirements", "nfr": "nfr", "risk": "risks", "release-plan": "releases",
+    "xchange": "changes", "initiative": "initiatives", "outcome": "outcomes", "retro": "outcomes/retros",
+    "elicitation": "elicitation", "assumption": "assumptions", "question": "questions", "change": "changes",
+    "work": "work", "task": "tasks", "validation": "validations", "readiness": "readiness", "test-plan": "tests",
+    "integration": "integration", "adr": "decisions", "architecture": "architecture", "slo": "reliability",
+    "contract": "contracts", "ux-flow": "ux", "release": "releases", "runbook": "runbooks", "incident": "incidents",
+}
+PLATFORM_SUBDIR = {"adr": "decisions", "architecture": "architecture", "nfr": "standards", "contract": "contracts",
+                   "runbook": "runbooks", "slo": "reliability", "service": "components", "waiver": "waivers"}
+GOVERNANCE_SUBDIR = {"constitution": "", "waiver": "waivers"}
+
+
+def scoped(p):
+    return str((p.cfg.get("layout") or {}).get("mode", "by-type")).lower() == "scoped"
+
+
+def component_root_of(path, docs_root):
+    """The component (or module) folder a document lives in, or None (scoped layout)."""
+    try:
+        parts = Path(path).resolve().relative_to(Path(docs_root).resolve()).parts
+    except ValueError:
+        return None
+    if "components" not in parts:
+        return None
+    i = parts.index("components")
+    if i + 1 >= len(parts) - 1:
+        return None
+    root = Path(docs_root).joinpath(*parts[:i + 2])
+    rest = parts[i + 2:]
+    if len(rest) >= 3 and rest[0] == "modules":
+        root = root / "modules" / rest[1]
+    return root
+
+
+def domain_root_of(path, docs_root):
+    try:
+        parts = Path(path).resolve().relative_to(Path(docs_root).resolve()).parts
+    except ValueError:
+        return None
+    if "domains" in parts and parts.index("domains") + 1 < len(parts) - 1:
+        i = parts.index("domains")
+        return Path(docs_root).joinpath(*parts[:i + 2])
+    return None
+
+
+def components(p):
+    return [d for d in p.of_type("service") if d.status not in RETIRED]
+
+
+def find_component(p, ref):
+    ref_l = str(ref).strip().lower()
+    for d in p.of_type("service"):
+        names = {d.id.lower(), str(d.get("name") or "").lower(), slugify(d.title, 40), d.path.parent.name.lower()}
+        if ref_l in names:
+            return d
+    known = ", ".join(sorted(str(d.get("name") or d.path.parent.name) for d in p.of_type("service"))) or "none yet"
+    raise StratumError(f"unknown component '{ref}'. Components: {known}. Create one with "
+                       f"`stratum new component \"Name\" [--domain D]`.")
+
+
+def target_path(p, t, did, slug, a, traces=()):
+    fname = did + (f"-{slug}" if slug else "") + ".md"
+    if not scoped(p):
+        return p.docs_root / TYPES[t]["dir"] / fname
+    root = p.docs_root
+    comp_arg, dom_arg = getattr(a, "component", None), getattr(a, "domain", None)
+    module, platform = getattr(a, "module", None), getattr(a, "platform", False)
+    if t in GOVERNANCE_SUBDIR and not comp_arg:
+        return root / "governance" / GOVERNANCE_SUBDIR[t] / fname
+    if t == "domain":
+        return root / "domains" / (getattr(a, "name", None) or slugify(a.title, 40)) / fname
+    if t == "service":
+        name = getattr(a, "name", None) or slugify(a.title, 40)
+        if platform:
+            return root / "platform" / "components" / name / fname
+        base = root / "domains" / slugify(dom_arg, 40) / "components" if dom_arg else root / "components"
+        return base / name / fname
+    if platform:
+        return root / "platform" / PLATFORM_SUBDIR.get(t, t) / fname
+    comp = None
+    if comp_arg:
+        comp = find_component(p, comp_arg).path.parent
+    else:
+        for x in traces:
+            d = p.by_id.get(x)
+            if d is not None:
+                comp = component_root_of(d.path, root) or (d.path.parent if d.type == "service" and
+                                                            component_root_of(d.path, root) is None and
+                                                            "components" in d.path.parts else None)
+                if comp:
+                    break
+    if comp is not None:
+        if module:
+            comp = comp / "modules" / slugify(module, 40)
+        return comp / COMPONENT_SUBDIR.get(t, t) / fname
+    if dom_arg:
+        return root / "domains" / slugify(dom_arg, 40) / COMPONENT_SUBDIR.get(t, t) / fname
+    return root / "product" / PRODUCT_SUBDIR.get(t, t) / fname
+
+
+# ----------------------------------------------------------------------------- lifecycle and map
+
+def cmd_lifecycle(p, a):
+    comp = find_component(p, a.component).path.parent if a.component else None
+    docs = [d for d in p.docs if comp is None or str(d.path).startswith(str(comp))]
+    title = f"component {a.component}" if comp else p.cfg["project"]["name"]
+    print(f"Lifecycle - {title} (16 stages, 5 phases)\n")
+    phase = None
+    for n, ph, stage, scope, types in LIFECYCLE:
+        if ph != phase:
+            print(f"{ph}")
+            phase = ph
+        ds = [d for d in docs if d.type in types]
+        appr = sum(1 for d in ds if p.is_approved(d) or d.status in ("final", "done", "resolved", "closed"))
+        mark = "-" if not ds else ("done" if appr == len(ds) else f"{appr}/{len(ds)}")
+        print(f"  {n:2}. {stage:44} {scope:26} {mark:6} {', '.join(types)}")
+    print("\nEach work kind walks only the stages it needs (stratum-work skill); profiles decide what is mandatory.")
+    return 0
+
+
+def cap_horizon(p, d):
+    h = d.horizon
+    if not h and d.type in ("requirement", "nfr", "ux-flow"):
+        for t in d.traces:
+            u = p.by_id.get(t)
+            if u is not None and u.type == "capability" and u.horizon:
+                return u.horizon
+    return h
+
+
+def cmd_map(p, a):
+    hz = p.cfg["quality"]["horizons"]
+    caps = [c for c in p.live("capability")]
+    if a.json:
+        print(json.dumps([{"id": c.id, "title": c.title, "horizon": c.horizon or "unset", "status": c.status,
+                           "depends_on": as_list(c.get("depends_on")),
+                           "runway": [x.id for x in runway_docs(p, c)]} for c in caps], indent=2))
+        return 0
+    print(f"Capability map - {p.cfg['project']['name']}\n")
+    for h in hz + ["unset"]:
+        group = [c for c in caps if (c.horizon or "unset") == h]
+        if not group:
+            continue
+        print(f"{h.upper()}")
+        for c in group:
+            deps = as_list(c.get("depends_on"))
+            fr = len(p.downstream(c.id, ("requirement",)))
+            run = ", ".join(x.id for x in runway_docs(p, c)) if h not in ("now", "unset") else ""
+            print(f"  {c.id:10} {c.title[:44]:44} [{c.status}]  FRs: {fr}"
+                  + (f"  depends on: {', '.join(deps)}" if deps else "")
+                  + (f"  runway: {run}" if run else ("  runway: none" if h in ("next", "later") else "")))
+        print()
+    print("now = build in this release; next/later = design must not block them (runway); someday = recorded only.")
+    return 0
+
+
+def runway_docs(p, cap):
+    """ADRs/architecture that consider a later capability (by trace, `runway:` field or mention in the body)."""
+    out = []
+    for d in p.live("adr", "architecture"):
+        if cap.id in d.traces or cap.id in as_list(d.get("runway")) or re.search(rf"\b{re.escape(cap.id)}\b", d.body):
+            out.append(d)
+    return out
+
+
+# ----------------------------------------------------------------------------- impact --what-if
+
+def what_if(p, d):
+    ids = p.closure(d.id, "down")
+    docs = [p.by_id[x] for x in ids if x in p.by_id]
+    print(f"What if {d.label()} changes?\n")
+    print(f"  {d.id}: its approval becomes stale; it needs a change request (CR) and a new approval.\n")
+    groups = [
+        ("Decisions and design to revisit", ("adr", "architecture", "contract", "ux-flow", "slo", "service")),
+        ("Requirements below it", ("requirement", "nfr", "capability")),
+        ("Work, tests and readiness to re-check", ("work", "task", "test-plan", "readiness", "integration",
+                                                   "validation", "xchange")),
+        ("Releases and operations", ("release", "runbook", "incident", "release-plan")),
+        ("Other", None),
+    ]
+    used = set()
+    for title, types in groups:
+        sel = [x for x in docs if x.id not in used and (types is None or x.type in types)]
+        if not sel:
+            continue
+        print(f"{title}:")
+        for x in sel:
+            used.add(x.id)
+            flag = "re-approve" if p.is_approved(x) and p.approval_required(x) else "update"
+            print(f"  [{flag:10}] {x.id:12} {x.type:12} {x.status:12} {x.title}")
+        print()
+    comps = {}
+    for x in [d] + docs:
+        root = component_root_of(x.path, p.docs_root)
+        if root is not None:
+            owner = ""
+            for c in p.of_type("service"):
+                if c.path.parent == root or root.is_relative_to(c.path.parent):
+                    owner = str(c.get("owner") or "")
+            comps[root.relative_to(p.root).as_posix()] = owner
+        elif x.type == "service":
+            comps[x.path.parent.relative_to(p.root).as_posix()] = str(x.get("owner") or "")
+    if comps:
+        print("Components affected (owners to notify):")
+        for c, o in sorted(comps.items()):
+            print(f"  {c}  owner: {o or '(none)'}")
+        print()
+    asm = [x for x in p.of_type("assumption") if d.id in x.traces or x.id in d.traces]
+    if asm:
+        print("Assumptions involved: " + ", ".join(f"{x.id} [{x.status}]" for x in asm))
+    print(f"Total: {len(docs)} downstream document(s). Nothing was changed.")
+    return 0
+
+
+# ----------------------------------------------------------------------------- codeowners and migrate
+
+def cmd_codeowners(p, a):
+    lines = ["# Generated by `stratum codeowners` from domain/component owners. Review before committing.",
+             f"/{p.cfg['project'].get('docs_root', 'docs')}/governance/  {a.governance}" if a.governance else None,
+             "/.stratum/  " + a.governance if a.governance else None]
+    for dom in p.of_type("domain"):
+        if dom.get("owner"):
+            lines.append(f"/{dom.path.parent.relative_to(p.root).as_posix()}/  {_handle(dom.get('owner'))}")
+    for c in p.of_type("service"):
+        own = c.get("owner")
+        if not own:
+            continue
+        lines.append(f"/{c.path.parent.relative_to(p.root).as_posix()}/  {_handle(own)}")
+        for cp in as_list(c.get("code_paths")):
+            if "{{" in cp:
+                continue
+            lines.append(f"/{cp.rstrip('*').rstrip('/')}/  {_handle(own)}")
+    text = "\n".join(x for x in lines if x) + "\n"
+    if a.write:
+        out = p.root / ".github" / "CODEOWNERS"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        print(f"{out.relative_to(p.root).as_posix()} written")
+    else:
+        print(text, end="")
+    return 0
+
+
+def _handle(owner):
+    o = str(owner).strip()
+    return o if o.startswith("@") else "@" + o
+
+
+def component_for(p, d, memo, depth=0):
+    """Which component a by-type document belongs to (for `migrate layout`)."""
+    if d.id in memo:
+        return memo[d.id]
+    memo[d.id] = None
+    res = None
+    if d.type == "service":
+        res = d
+    elif depth < 6 and d.type not in ("capability", "vision", "goal", "persona", "strategy", "research",
+                                      "release-plan", "constitution", "waiver", "domain", "xchange", "initiative"):
+        svcs = [p.by_id[t] for t in d.traces if t in p.by_id and p.by_id[t].type == "service"]
+        if len(svcs) == 1:
+            res = svcs[0]
+        if res is None:
+            down = [x for x in p.downstream(d.id, ("service",))]
+            if len(down) == 1:
+                res = down[0]
+        if res is None:
+            for t in d.traces:
+                u = p.by_id.get(t)
+                if u is None:
+                    continue
+                if u.type == "capability":
+                    serv = p.downstream(u.id, ("service",))
+                    if len(serv) == 1:
+                        res = serv[0]
+                        break
+                else:
+                    r = component_for(p, u, memo, depth + 1)
+                    if r is not None:
+                        res = r
+                        break
+        if res is None and d.type == "validation":
+            tgt = p.by_id.get(str(d.get("target") or ""))
+            if tgt is not None:
+                res = component_for(p, tgt, memo, depth + 1)
+    memo[d.id] = res
+    return res
+
+
+def cmd_migrate(p, a):
+    if a.what != "layout" or a.to != "scoped":
+        raise StratumError("usage: stratum migrate layout --to scoped [--dry-run]")
+    root = p.docs_root
+    memo = {}
+    comp_dir = {}
+    for c in p.of_type("service"):
+        name = str(c.get("name") or "") or slugify(c.title, 40)
+        dom = str(c.get("domain") or "")
+        comp_dir[c.id] = (root / "domains" / slugify(dom, 40) / "components" / name) if dom else root / "components" / name
+    moves = []
+    for d in p.docs:
+        if component_root_of(d.path, root) is not None or d.rel.startswith(
+                tuple(f"{p.cfg['project'].get('docs_root', 'docs')}/{x}/" for x in ("governance", "product", "platform",
+                                                                                     "domains", "components"))):
+            continue
+        fname = d.path.name
+        if d.type in GOVERNANCE_SUBDIR:
+            dest = root / "governance" / GOVERNANCE_SUBDIR[d.type] / fname
+        elif d.type == "service":
+            dest = comp_dir[d.id] / fname
+        elif d.type == "domain":
+            dest = root / "domains" / slugify(str(d.get("name") or d.title), 40) / fname
+        else:
+            c = component_for(p, d, memo)
+            dest = (comp_dir[c.id] / COMPONENT_SUBDIR.get(d.type, d.type) / fname) if c is not None else \
+                root / "product" / PRODUCT_SUBDIR.get(d.type, d.type) / fname
+        if dest.resolve() != d.path.resolve():
+            moves.append((d, dest))
+    for d, dest in moves:
+        print(f"{'would move' if a.dry_run else 'move'}  {d.rel}  ->  {dest.relative_to(p.root).as_posix()}")
+    if a.dry_run:
+        print(f"\n{len(moves)} file(s) would move. IDs, traces and approvals do not change. Run without --dry-run.")
+        return 0
+    use_git = is_git(p.root)
+    for d, dest in moves:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tracked = use_git and git(p.root, "ls-files", "--error-unmatch", d.rel) is not None
+        if tracked:
+            subprocess.run(["git", "mv", d.rel, dest.relative_to(p.root).as_posix()], cwd=p.root, check=True,
+                           capture_output=True)
+        else:
+            shutil.move(str(d.path), str(dest))
+    for old in sorted({d.path.parent for d, _ in moves}, key=lambda x: len(x.parts), reverse=True):
+        _rmdir_empty(old, root)
+    cfgp = p.sdir / "config.toml"
+    text = cfgp.read_text(encoding="utf-8") if cfgp.exists() else ""
+    if re.search(r"^\[layout\]", text, re.M):
+        text = re.sub(r'(^\[layout\][^\[]*?^mode\s*=\s*)"[^"]*"', r'\1"scoped"', text, count=1, flags=re.M | re.S)
+        if 'mode = "scoped"' not in text:
+            text = re.sub(r"^\[layout\]\s*$", '[layout]\nmode = "scoped"', text, count=1, flags=re.M)
+    else:
+        text = text.rstrip("\n") + '\n\n[layout]\nmode = "scoped"   # set by `stratum migrate layout`\n'
+    cfgp.write_text(text, encoding="utf-8")
+    print(f"\n{len(moves)} file(s) moved; .stratum/config.toml: [layout] mode = \"scoped\". "
+          f"Check with `stratum lint` and commit the moves together.")
+    return 0
+
+
+# ----------------------------------------------------------------------------- lint (0.5)
+
+def _section(body, name):
+    m = re.search(rf"^##\s+{re.escape(name)}\s*$(.*?)(?=^##\s|\Z)", body, re.M | re.S)
+    return m.group(1) if m else None
+
+
+def _prose(body):
+    """Body text without code, comments and the user's verbatim words."""
+    b = re.sub(r"```.*?```", "", body, flags=re.S)
+    b = re.sub(r"<!--.*?-->", "", b, flags=re.S)
+    for sec in ("Request", "Discussion log", "Questions and answers", "Playback"):
+        b = re.sub(rf"^##\s+{sec}\s*$.*?(?=^##\s|\Z)", "", b, flags=re.M | re.S)
+    return b
+
+
+def lint_v05(p, add):
+    q = p.cfg.get("quality", {})
+    lvl = {"warn": "warning", "error": "error"}
+    horizons = q.get("horizons", ["now", "next", "later", "someday"])
+
+    # horizons and runway
+    for d in p.live("vision", "goal", "capability", "requirement"):
+        if d.horizon and d.horizon not in horizons:
+            add("error", "HORIZON", d.id, f"horizon '{d.horizon}' is not one of {', '.join(horizons)}")
+    if q.get("runway", "warn") in lvl and p.live("adr", "architecture"):
+        for c in p.live("capability"):
+            if c.horizon in ("next", "later") and p.is_approved(c) and not runway_docs(p, c):
+                add(lvl[q["runway"]], "RUNWAY", c.id, f"'{c.horizon}' capability is not considered by any ADR or "
+                    f"architecture view: record what today's design must not block (trace it or `runway: [{c.id}]`)")
+    caps = {c.id: c for c in p.live("capability")}
+    order = {h: i for i, h in enumerate(horizons)}
+    for c in caps.values():
+        for dep in as_list(c.get("depends_on")):
+            u = caps.get(dep)
+            if u and c.horizon in order and u.horizon in order and order[u.horizon] > order[c.horizon]:
+                add("warning", "HORIZON_DEPENDENCY", c.id, f"'{c.horizon}' depends on {dep} which is '{u.horizon}'")
+    for w in p.live("work", "task"):
+        if w.status in RETIRED or w.status == "done":
+            continue
+        hs = set()
+        for t in w.traces:
+            u = p.by_id.get(t)
+            if u is not None and u.type in ("capability", "requirement"):
+                h = cap_horizon(p, u)
+                if h:
+                    hs.add(h)
+        late = hs - {"now"}
+        if late and "now" not in hs:
+            add("warning", "HORIZON_NOT_NOW", w.id, f"implements a '{'/'.join(sorted(late))}' horizon item: move it to "
+                "'now' in the release plan before building it")
+
+    # ambiguity (R1 doc lint)
+    if q.get("ambiguity", "warn") in lvl:
+        terms = [t.lower() for t in q.get("ambiguous_terms", [])]
+        rx = re.compile(r"(?<![\w-])(" + "|".join(re.escape(t) for t in terms) + r")(?![\w-])", re.I) if terms else None
+        for d in p.live("requirement", "nfr", "adr", "test-plan", "readiness", "ux-flow", "contract", "work", "task"):
+            if rx is None or d.status in RETIRED or d.status == "done":
+                continue
+            found = sorted({m.group(1).lower() for m in rx.finditer(_prose(d.body))})
+            if found:
+                add(lvl[q["ambiguity"]], "AMBIGUOUS", d.id, "vague term(s): " + ", ".join(f"'{x}'" for x in found)
+                    + " - replace with something measurable or testable")
+
+    # decision briefs
+    if q.get("decision_briefs", "warn") in lvl:
+        for d in p.of_type("question"):
+            if d.status != "open" or str(d.get("decision", "true")).lower() == "false":
+                continue
+            miss = [s_ for s_ in ("Options", "Recommendation") if _section(d.body, s_) is None]
+            if miss:
+                add(lvl[q["decision_briefs"]], "DECISION_BRIEF", d.id, f"open question without {' and '.join(miss)}: "
+                    "give 2-4 options with trade-offs and your recommendation")
+
+    # assumptions
+    for asm in p.of_type("assumption"):
+        if asm.status == "invalidated":
+            hit = [x.id for x in p.downstream(asm.id) if x.status not in RETIRED]
+            if hit:
+                add("error", "ASSUMPTION_INVALIDATED", asm.id, "invalidated, but these still rely on it: "
+                    + ", ".join(hit[:12]) + " - raise change requests")
+
+    # readiness and test-first (rounds R3/R4)
+    for w in p.live("work", "task"):
+        if w.status not in ("in-progress", "in-review", "done"):
+            continue
+        if q.get("readiness", "warn") in lvl and w.tier >= int(q.get("readiness_min_tier", 2)) and w.kind != "spike":
+            rdy = [r for r in p.of_type("readiness") if p.is_approved(r) and
+                   (w.id in r.traces or set(r.traces) & set(w.traces))]
+            if not rdy:
+                add(lvl[q["readiness"]], "READINESS", w.id, f"tier {w.tier} work started without an approved readiness "
+                    f"review (stratum new readiness \"...\" --traces {w.id})")
+        if q.get("test_first", "warn") in lvl and (w.kind in q.get("test_first_kinds", []) or w.type == "task"):
+            if not p.passing_validation(w, "test-first"):
+                add(lvl[q["test_first"]], "TEST_FIRST", w.id, "no passing test-first validation: commit failing "
+                    f"acceptance tests first, then `stratum validation {w.id} --kind test-first`")
+
+    # waivers
+    for wv in p.live("waiver"):
+        exp = str(wv.get("expires") or "").strip()
+        if not exp or exp == "[]" or exp.startswith("{{"):
+            add("error", "WAIVER_EXPIRY", wv.id, "a waiver needs `expires: YYYY-MM-DD`")
+        elif exp < today() and p.is_approved(wv):
+            add("error", "WAIVER_EXPIRED", wv.id, f"expired on {exp}: renew it (new approval) or comply with the rule")
+
+    # contracts: breaking changes need the consumers' owners
+    for ct in p.live("contract"):
+        if str(ct.get("breaking") or "").lower() != "true" or not p.is_approved(ct):
+            continue
+        by = {r.get("by", "").lower().lstrip("@") for r in p.approval_log
+              if r.get("id") == ct.id and r.get("hash") == ct.hash() and r.get("action") == "approve"}
+        for cid in as_list(ct.get("consumers")):
+            c = p.by_id.get(cid)
+            owner = str(c.get("owner") or "").lower().lstrip("@") if c else ""
+            if owner and owner not in by and not (group_members(p, [owner]) & by):
+                add("error", "CONTRACT_CONSUMER", ct.id, f"breaking change not approved by {cid}'s owner @{owner}")
+
+    # scoped layout: documents outside their component
+    if scoped(p):
+        for d in p.live("requirement", "adr", "work", "task", "contract", "ux-flow", "release", "runbook", "incident"):
+            if d.status in RETIRED:
+                continue
+            here = component_root_of(d.path, p.docs_root)
+            for t in d.traces:
+                u = p.by_id.get(t)
+                if u is not None and u.type == "service" and "components" in u.path.parts and here is not None \
+                        and not str(here).startswith(str(u.path.parent)):
+                    add("warning", "COMPONENT_LOCATION", d.id,
+                        f"traces component {u.id} but lives in {here.relative_to(p.root).as_posix()}")
+
+
+# =====================================================================================
 # Dependency manifests
 # =====================================================================================
 
@@ -3557,9 +4200,14 @@ def cmd_new(p, a):
             "branch": p.cfg["work"].get("branch_pattern", "{kind}/{id}-{slug}").format(
                 kind=a.kind or t, id=did, slug=slugify(a.title, 40) or "work"),
             "request": a.request or "{{the user's request, verbatim}}",
-            "namespace": p.cfg["project"].get("namespace", "")}
-    text = fill_template(template_for(p, t, a.kind).read_text(encoding="utf-8"), subs)
-    path = p.docs_root / TYPES[t]["dir"] / (did + (f"-{slug}" if slug else "") + ".md")
+            "namespace": p.cfg["project"].get("namespace", ""),
+            "domain": getattr(a, "domain", None) or "", "name": getattr(a, "name", None) or slugify(a.title, 40),
+            "horizon": getattr(a, "horizon", None) or ""}
+    if t == "service":
+        subs["kind"] = a.kind or "service"
+    text = fill_template(template_for(p, t, a.kind if t not in ("service",) else None).read_text(encoding="utf-8"),
+                         subs)
+    path = target_path(p, t, did, slug, a, traces)
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         raise StratumError(f"{path} already exists")
@@ -3582,7 +4230,14 @@ def cmd_validation(p, a):
             "commit": commit or "uncommitted", "task_title": target.title, "evidence_rows": rows,
             "target_kind": target.kind or target.type}
     text = fill_template(template_for(p, "validation", a.kind).read_text(encoding="utf-8"), subs)
-    path = p.docs_root / TYPES["validation"]["dir"] / f"{vid}-{target.id.lower()}-{a.kind}.md"
+    fname = f"{vid}-{target.id.lower()}-{a.kind}.md"
+    if scoped(p):
+        path = target.path.parent.parent / "validations" / fname
+        if target.path.parent.name not in COMPONENT_SUBDIR.values() and target.path.parent.name not in \
+                PRODUCT_SUBDIR.values():
+            path = target.path.parent / "validations" / fname
+    else:
+        path = p.docs_root / TYPES["validation"]["dir"] / fname
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
     print(f"{vid} created: {path.relative_to(p.root).as_posix()}  (target {target.id} @ {target.hash()})")
@@ -3752,6 +4407,8 @@ def cmd_trace(p, a):
 
 def cmd_impact(p, a):
     d = get_doc(p, a.id)
+    if getattr(a, "what_if", False):
+        return what_if(p, d)
     ids = p.closure(d.id, "down")
     print(f"Changing {d.label()} affects {len(ids)} downstream document(s):\n")
     for x in ids:
@@ -4207,8 +4864,12 @@ def cmd_init(p, a):
     tools = parse_tools(a.tools, p.root, p.cfg, report)
     for line in report:
         print(line)
-    for spec in TYPES.values():
-        (p.docs_root / spec["dir"]).mkdir(parents=True, exist_ok=True)
+    if scoped(p):
+        for sub in ("governance", "product", "platform", "domains"):
+            (p.docs_root / sub).mkdir(parents=True, exist_ok=True)
+    else:
+        for spec in TYPES.values():
+            (p.docs_root / spec["dir"]).mkdir(parents=True, exist_ok=True)
     blk = p.sdir / "adapters" / "AGENTS.block.md"
     if blk.exists():
         upsert_block(p.root / "AGENTS.md", blk.read_text(encoding="utf-8"))
@@ -5189,8 +5850,8 @@ def build_parser():
     s.add_argument("--ci", choices=["github", "gitlab"], help="install CI pipelines")
 
     s = sp.add_parser("new", help="create a document from its template with the next ID")
-    s.add_argument("type", help="constitution|vision|goal|persona|analysis|capability|requirement|nfr|risk|architecture|"
-                                "adr|service|slo|work|task|question|change")
+    s.add_argument("type", help="any document type (`stratum lifecycle` lists them): vision, capability, requirement, "
+                                "nfr, adr, component, domain, contract, ux-flow, work, test-plan, readiness, release, ...")
     s.add_argument("title")
     s.add_argument("--kind", help="work: feature|bugfix|improvement|dependency|performance|security|migration|infra|hotfix|docs; "
                                   "analysis: domain|feasibility|capacity|postmortem|...; architecture: overview|data|security; "
@@ -5203,10 +5864,16 @@ def build_parser():
     s.add_argument("--affects", default="", help="change: IDs this change affects")
     s.add_argument("--tier", type=int, default=None, help="task/work tier 0-3 (default: from the work kind)")
     s.add_argument("--ns", help="ID namespace override, e.g. PAY")
+    s.add_argument("--component", help="scoped layout: the component this document belongs to (name or ID)")
+    s.add_argument("--domain", help="scoped layout: domain of a new component/domain, or of a domain-level document")
+    s.add_argument("--module", help="scoped layout: module inside the component")
+    s.add_argument("--platform", action="store_true", help="scoped layout: a platform-wide document")
+    s.add_argument("--name", help="component/domain: short folder name (default: from the title)")
+    s.add_argument("--horizon", help="vision/goal/capability/requirement: now|next|later|someday")
 
     s = sp.add_parser("validation", help="create a spec/code validation report for a task or work item")
     s.add_argument("target")
-    s.add_argument("--kind", choices=["spec", "code"], required=True)
+    s.add_argument("--kind", choices=["spec", "code", "doc-review", "walkthrough", "test-first"], required=True)
     s.add_argument("--validator", help="who/what validates (must differ from the assignee)")
 
     s = sp.add_parser("lint", help="check every workflow invariant")
@@ -5231,6 +5898,9 @@ def build_parser():
                     ("hash", "print a document's content hash")):
         s = sp.add_parser(name, help=h)
         s.add_argument("id")
+        if name == "impact":
+            s.add_argument("--what-if", action="store_true",
+                           help="before changing it: decisions, tests, components and owners affected")
 
     s = sp.add_parser("scope", help="verify changed files stay inside a task/work item's scope")
     s.add_argument("id", nargs="?", help="task or work item (default: from the branch name)")
@@ -5333,9 +6003,20 @@ def build_parser():
     s.add_argument("--no-status", action="store_true")
     s = sp.add_parser("doctor", help="check the installation: engine, git hook, CI, CODEOWNERS, every wired tool")
     s.add_argument("--json", action="store_true")
+    s = sp.add_parser("lifecycle", help="the 16 stages with the documents present for each (whole project or one component)")
+    s.add_argument("--component")
+    s = sp.add_parser("map", help="capability map by horizon (now/next/later/someday) with dependencies and runway")
+    s.add_argument("--json", action="store_true")
+    s = sp.add_parser("codeowners", help="CODEOWNERS lines from domain/component owners")
+    s.add_argument("--governance", help="owner of governance/ and .stratum/, e.g. @cto")
+    s.add_argument("--write", action="store_true", help="write .github/CODEOWNERS")
+    s = sp.add_parser("migrate", help="migrate layout --to scoped: move documents into product/component folders")
+    s.add_argument("what", choices=["layout"])
+    s.add_argument("--to", default="scoped", choices=["scoped"])
+    s.add_argument("--dry-run", action="store_true")
     s = sp.add_parser("hook", help="agent-side hook entry (called by the tools' hook configs; reads JSON on stdin)")
     s.add_argument("event", choices=["session-start", "prompt", "guard"])
-    s.add_argument("--agent", default="claude", help="claude | codex | commandcode | gemini | cursor")
+    s.add_argument("--agent", default="claude", help="claude | codex | commandcode | gemini | cursor | puku")
 
     s = sp.add_parser("approve", help="HUMAN ONLY: approve documents")
     s.add_argument("ids", nargs="+")
@@ -5366,6 +6047,7 @@ COMMANDS = {"init": cmd_init, "new": cmd_new, "validation": cmd_validation, "lin
             "catalog": cmd_catalog, "fitness": cmd_fitness, "slo": cmd_slo, "initiative": cmd_initiative,
             "audit": cmd_audit, "metrics": cmd_metrics, "mcp": cmd_mcp, "sync": cmd_sync, "tools": cmd_tools,
             "mcp-config": cmd_mcp_config, "prompt": cmd_prompt, "doctor": cmd_doctor, "approve": cmd_approve,
+            "lifecycle": cmd_lifecycle, "map": cmd_map, "codeowners": cmd_codeowners, "migrate": cmd_migrate,
             "reject": cmd_reject, "supersede": cmd_supersede}
 
 

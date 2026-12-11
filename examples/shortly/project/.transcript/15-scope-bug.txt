@@ -1,0 +1,4 @@
+$ stratum scope WI-0002 --base main
+WI-0002 scope: src/shortly/**, tests/**
+Changed files: 8
+All changes are inside the approved scope.

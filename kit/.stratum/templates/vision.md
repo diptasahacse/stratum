@@ -31,6 +31,18 @@ summary: "{{one-line vision for the index}}"
 <!-- 3-7 outcome goals. Each becomes a GOAL document with measurable success metrics. -->
 - {{Goal 1}}
 
+## Horizons
+
+<!-- Big ideas arrive mixed. Sort every part into a horizon; only 'now' is built in the next release.
+     Skill stratum-shape builds the capability map from this (`stratum map`). -->
+
+| Horizon | What |
+|---|---|
+| now | {{...}} |
+| next | {{...}} |
+| later | {{...}} |
+| someday | {{...}} |
+
 ## Non-goals
 
 <!-- What we deliberately will NOT do. This matters as much as the goals. -->

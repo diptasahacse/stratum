@@ -72,3 +72,11 @@ Skill `stratum-validate` (`--kind code`), by someone other than the implementer,
 ## Stop rules
 Stop and ask when: the scope must grow, a new package is needed, an approved document seems wrong,
 a test reveals unspecified behaviour, or a validation fails twice.
+
+## Spikes and test-first
+- A request that needs an experiment before anyone can decide: `--kind spike` (time-boxed, output is a
+  decision in a Q/ASM/ADR, never production code).
+- Feature, bugfix, improvement, performance and security work: write the failing acceptance tests first and
+  get `stratum validation <ID> --kind test-first` from the validator before coding.
+- Scoped layout: create documents with `--component <name>` (or trace a component's document and the engine
+  places it); work across components starts as `stratum new xchange`.

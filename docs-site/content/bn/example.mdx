@@ -1,0 +1,31 @@
+---
+title: উদাহরণ - একটা ছোট project
+---
+
+# উদাহরণ: Shortly বানানো
+
+**Shortly** ছোট online shop-এর জন্য একটা link shortener। Product-এর লম্বা URL দিলে ৭ অক্ষরের একটা code পাওয়া
+যায়, যেটা Facebook বা SMS-এ share করা যায়। একজন developer (Dipta), একটা AI agent, দুই সপ্তাহ। এখানের সব command,
+document আর file আসল: `examples/shortly/build_example.py` আসল engine (0.5) দিয়ে পুরো project-টা বানায়, আর ফলাফল
+`examples/shortly/project/`-এ রাখা আছে। কথোপকথনগুলো উদাহরণ।
+
+## ধাপে ধাপে
+
+1. **Install (১ মিনিট):** `python3 install.py . --tools claude,codex --hooks`। Claude Code plugin থাকলে শুধু বলুন "Stratum setup koro"।
+2. **Onboarding (১০ মিনিট):** Agent দেখায় project ছোট, তাই gate কমানো যায়: NFR শুধু performance আর security। Config বদলান আপনি নিজে, তারপর `stratum approve CON-0001`।
+3. **Vision আর horizon (২০ মিনিট):** আপনি বলেন "link onek boro dekhay, SMS e kete jay... pore kon post theke buyer ashlo seta o dekhte chai, ar custom domain, QR code"। Agent সব ইচ্ছাকে horizon-এ ভাগ করে: short link আর redirect `now`, click analytics `later`, custom domain আর QR `someday`। কিছুই হারায় না, আবার সব একসাথে বানানোও হয় না।
+4. **পুরোপুরি বোঝা (১৫ মিনিট):** Requirement লেখার আগে agent ৭ ধরনের scenario বানায় (normal, edge, failure, abuse, scale, legal, future)। যে scenario-র উত্তর নেই, সেটা প্রশ্ন হয়, কিন্তু খালি প্রশ্ন না: "Link কি expire হবে? A. কখনো না, B. ১ বছর পর, C. owner ঠিক করবে। আমার recommendation A, confidence high"। আপনি A বলেন। তারপর agent নিজের ভাষায় বলে কী বুঝেছে (playback), আপনি ঠিক করে দেন। সব কিছু `ELC-0001`-এ লেখা থাকে, যাতে পরে সবাই দেখতে পায় topic-টা কীভাবে ভাবা হয়েছিল।
+5. **Requirement, NFR, সিদ্ধান্ত (৩০ মিনিট):** `FR-0001`, `FR-0002`, `NFR-0001` (p95 < 50 ms), `NFR-0002` (security), আর `ADR-0001`। ADR-এ তিনটা architecture-এর score, trade-off আর **runway** থাকে: পরের click analytics যেন আজকের design-এ আটকে না যায়। Component `links-service`-এর সব document এক folder-এ থাকে: `docs/components/links-service/`। একবারে ১২টা document propose হয়, আপনি পড়ে approve করেন।
+6. **প্রথম feature:** আপনি বলেন "ebar link shorten ar redirect er feature ta banai"। Agent `WI-0001` বানায় scope সহ, সাথে `TPL-0001` (প্রতিটা acceptance criterion-এর test) আর `RDY-0001` (readiness review: সব সিদ্ধান্ত approved, কিছু খোলা নেই, impact জানা)। আপনি তিনটা একসাথে approve করেন। তারপর testing round: spec validation → test আগে লেখা হয় আর fail করে (test-first validation) → code → scope check → code validation → PR।
+7. **Banglish-এ bug:** "customer bolche link e boro hater letter dile 404 ashche"। Agent এটাকে bugfix হিসেবে চেনে, bug reproduce করে, root cause বের করে, approval চায়। Regression test আগে লেখা হয় আর fail করে, তারপর fix। PR-এ আপনার কথাটা হুবহু থাকে, সাথে FR → goal → vision পর্যন্ত trace।
+8. **পরের দিন:** Claude Code খুললেই hook agent-কে জানিয়ে দেয় কী shipped হয়েছে, এরপর কী বাকি (SVC-0001-এর SLO)। `later` horizon-এর click analytics কোনো gate আটকায় না।
+
+## অনুভূতিটা কেমন
+
+- শুরুতে প্রায় এক ঘণ্টা কথা বলতে হয়, তবে ফলাফল ১২টা ছোট document যেগুলো আপনি নিজে approve করেছেন।
+- বড় ইচ্ছাগুলো হারায় না: horizon-এ থাকে, আর আজকের design সেগুলোর জন্য জায়গা রাখে।
+- Code লেখার আগেই সব সিদ্ধান্ত, impact আর test ঠিক থাকে।
+- প্রতিটা PR-এ বোঝা যায় কেন এই পরিবর্তন, কে approve করেছে, কী প্রমাণ আছে।
+- মোট: ২৪টা document, ২টা merged PR, `stratum lint`-এ ০ error।
+
+File আর folder-এর গঠন দেখতে ইংরেজি page "[Files and folders](/example/files)" দেখুন।

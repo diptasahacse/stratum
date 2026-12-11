@@ -1,0 +1,13 @@
+$ stratum route ebar link shorten ar redirect er feature ta banai
+Likely intent (heuristic; the agent still judges the conversation as a whole):
+  1. work:feature       -> stratum-work (kind feature)   score 1   signals: feature
+
+Related documents:
+  - CAP-0001   capability   approved    Link shortening
+  - FR-0002    requirement  approved    Redirect a short link
+  - CAP-0002   capability   approved    Click analytics
+  - FR-0001    requirement  approved    Create a short link
+  - GOAL-0001  goal         approved    Share a short link in under 10 seconds
+  - NFR-0001   nfr          approved    Redirect latency
+
+Confidence: medium. Proceed with the top intent, and state your reading in one line so the user can correct it.

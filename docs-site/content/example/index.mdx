@@ -1,0 +1,229 @@
+---
+title: 'Example: building Shortly'
+---
+
+import { Callout, Steps } from 'nextra/components'
+
+# Example: building a small project with Stratum
+
+**Shortly** is a link shortener for small online shops: paste a product URL, get a 7-character code, share it on
+Facebook or SMS. One developer (Dipta), one AI agent (Claude Code here; any tool works the same way), two weeks.
+
+<Callout type="info">
+  Every command output, document and file on these pages is real: `examples/shortly/build_example.py` builds this
+  project with the actual engine, and the result is committed in `examples/shortly/project/` - browse it on GitHub.
+  The conversations are written examples of how the agent talks; the documents they produce are the real ones.
+</Callout>
+
+<Steps>
+
+### Install (1 minute)
+
+```bash
+mkdir shortly && cd shortly && git init
+python3 path/to/stratum/install.py . --tools claude,codex --hooks
+```
+
+```text
+AGENTS.md: Stratum block installed (existing content kept)
+Tools: agents, claude, codex
+skills -> .agents/skills
+skills -> .claude/skills
+claude -> CLAUDE.md
+roles -> .claude/agents (10 subagents, claude format)
+.mcp.json: updated (MCP server)
+.claude/settings.json: updated (guard + session hooks)
+roles -> .codex/agents (10 subagents, codex format)
+.codex/config.toml: updated (MCP server)
+.codex/hooks.json: updated (guard + session hooks)
+CON-0001 created: docs/governance/CON-0001-project-constitution.md
+git hooks: core.hooksPath -> .githooks (pre-commit runs stratum lint --ci)
+```
+
+(With the Claude Code plugin you skip this: say *"set up Stratum here"* and the setup skill does it.)
+
+### Onboarding: size the process, approve the constitution (10 minutes)
+
+> **Dipta:** ei project ta choto, ekta link shortener. setup koro.
+>
+> **Agent:** Read the constitution draft (CON-0001) first - it says documents are the source of truth and only you
+> approve. For a small project I suggest trimming the gates: required NFR categories only **performance** and
+> **security**, and no mandatory domain/feasibility/capacity analyses. That is a change to `.stratum/config.toml`,
+> which is yours to edit - here is the diff. Then approve: `stratum approve CON-0001`.
+
+Dipta edits the config and runs the approval in his terminal. The agent cannot: `approve` refuses without a real
+terminal, and the hook denies it before it even runs.
+
+### Vision with horizons (20 minutes)
+
+> **Agent:** Who shares these links, and where does it hurt today?
+>
+> **Dipta:** shop owner ra. facebook post e link onek boro dekhay, SMS e kete jay. pore kon post theke buyer
+> ashlo seta o dekhte chai, ar custom domain, QR code.
+
+The agent sorts the wishes into **horizons** instead of building everything or dropping something: short links and
+redirects are `now`, click analytics is `later`, custom domains and QR codes are `someday`. It writes `VIS-0001`
+(with a Horizons table), persona `PER-0001`, goal `GOAL-0001`, capability `CAP-0001` (now) and `CAP-0002` Click
+analytics (later), so nothing the user said is lost.
+
+### Understanding it fully: scenarios, a decision brief, a playback (15 minutes)
+
+Before any requirement, the agent writes seven scenarios for the `now` capability (normal, edge, failure, abuse,
+scale, legal, future): a phone capitalises the first letter of a code, someone shortens a `javascript:` URL, a sale
+brings 50 clicks per second... One scenario has no answer yet, so it asks - never an empty question:
+
+> **Agent:** Should links expire? **A.** never (simple, old posts keep working; storage grows - negligible below
+> 10k links) **B.** after 1 year (old Facebook posts break) **C.** owner chooses (more UI). **I recommend A**,
+> confidence high.
+>
+> **Dipta:** A.
+
+Then it plays back what it understood in its own words, and Dipta corrects it ("thik, analytics pore"). All of this
+is kept in `ELC-0001`, the elicitation record, with `Q-0001` as an answered decision brief - so months later anyone
+can see *how* the topic was thought through, not only the result.
+
+### Requirements, NFRs, one decision (30 minutes)
+
+The agent drafts capability `CAP-0001`, two requirements with testable acceptance criteria (`FR-0001` create,
+`FR-0002` redirect), two NFRs (`NFR-0001` p95 redirect < 50 ms at 50 rps, `NFR-0002` reject non-http URLs), then
+compares three architectures in `ADR-0001`:
+
+| Option | Time | Cost | Latency | Score |
+|---|---|---|---|---|
+| A. One service + SQLite | 3 | 3 | 3 | 24 |
+| B. Service + PostgreSQL + Redis cache | 2 | 1 | 3 | 17 |
+| C. Serverless + DynamoDB | 1 | 2 | 2 | 13 |
+
+with the trade-off written down ("single node, acceptable below 500 rps; revisit with a change request") and a
+**runway** section: the `later` click analytics must not be blocked, so the redirect path keeps room for a click
+event. The component `SVC-0001` (Links service) owns `src/shortly/**`, and because the layout is **scoped**, all its
+documents live in `docs/components/links-service/`. Before asking, the agent checks readiness:
+
+```text
+$ stratum check FR-0001
+FR-0001 is NOT ready for approval:
+  - upstream CAP-0001 is not approved (proposed)
+```
+
+so it proposes the whole chain at once and hands over the exact command:
+
+```text
+$ stratum propose VIS-0001 PER-0001 GOAL-0001 CAP-0001 CAP-0002 ELC-0001 FR-0001 FR-0002 NFR-0001 NFR-0002 ADR-0001 SVC-0001
+Ask the human to review, then approve: `stratum approve VIS-0001 PER-0001 ... SVC-0001` (terminal)
+or `/stratum approve VIS-0001 ... SVC-0001` (PR comment).
+```
+
+Dipta reads twelve short documents and approves them. `stratum map` now shows the agreed slice:
+
+```text
+NOW
+  CAP-0001   Link shortening                              [approved]  FRs: 2
+LATER
+  CAP-0002   Click analytics                              [approved]  FRs: 0  runway: ADR-0001
+```
+
+ Each approval stores the document's hash in
+`.stratum/approvals.jsonl`; editing an approved document later makes its approval stale.
+
+### First feature: from a sentence to a pull request
+
+> **Dipta:** ebar link shorten ar redirect er feature ta banai
+
+```text
+$ stratum route "ebar link shorten ar redirect er feature ta banai"
+  1. work:feature  -> stratum-work (kind feature)
+Related documents: CAP-0001, FR-0002, FR-0001
+```
+
+(In Claude Code the prompt hook does this routing silently.) The agent drafts work item `WI-0001` with the request
+verbatim, the acceptance criteria from FR-0001/FR-0002 and a **scope**: `src/shortly/**`, `tests/**`. Because
+nothing may be decided during coding, it also writes:
+
+- `TPL-0001`, the **test plan**: every acceptance criterion and scenario mapped to a test;
+- `RDY-0001`, the **readiness review**: all decisions approved, no open items, assumptions listed, `impact --what-if`
+  shows only this component.
+
+Dipta approves all three at once (`stratum approve WI-0001 TPL-0001 RDY-0001 --packet`). Then the testing rounds:
+
+1. a **validator** subagent checks the spec in a fresh context (`VAL-0001`, pass);
+2. the tests are written **first** and fail; the validator confirms it (`VAL-0002`, kind `test-first`);
+3. the **implementer** works on branch `feature/WI-0001-shorten-and-redirect-links`, only inside the scope;
+4. `stratum scope WI-0001 --base main` confirms nothing outside it changed;
+5. the validator checks the code against the acceptance criteria (`VAL-0003`, pass - it may not be the implementer);
+6. `stratum pr body WI-0001` writes the pull-request description with the full trace and evidence.
+
+### A bug report in Banglish
+
+> **Dipta:** customer bolche link e boro hater letter dile 404 ashche
+
+```text
+$ stratum route "customer bolche link e boro hater letter dile 404 ashche"
+  1. work:bugfix  -> stratum-work (kind bugfix)   signals: 404
+Confidence: medium. Proceed with the top intent, and state your reading in one line so the user can correct it.
+```
+
+> **Agent:** I read this as a bug: codes typed in uppercase return 404. I reproduced it - `resolve()` compares
+> case-sensitively, but codes are always lowercase (FR-0001). Proposed fix: lowercase in `resolve()` plus a
+> regression test. Bugfixes are tier 1, so one approval covers it: `stratum approve WI-0002 --packet`.
+
+After the approval the same loop runs, faster: spec validation, the regression test written first and seen failing
+(test-first validation), fix, scope check, code validation, and the PR:
+
+```markdown
+## [bugfix] WI-0002: Uppercase short codes return 404
+
+### Request
+customer bolche link e boro hater letter dile 404 ashche
+
+### Why this change exists (traceability)
+- `FR-0002` Redirect a short link (requirement, approved)
+- `CAP-0001` Link shortening (capability, approved)
+- `GOAL-0001` Share a short link in under 10 seconds (goal, approved)
+- `VIS-0001` Shortly: short links for small shops (vision, approved)
+
+### Validation
+| Item | Spec validation | Code validation |
+|---|---|---|
+| `WI-0002` | pass VAL-0004 | pass VAL-0006 |
+
+### Scope check
+Scope: `src/shortly/**, tests/**` compared with `main`: all changes inside scope.
+```
+
+### The next morning
+
+Dipta opens Claude Code. Before he types anything, the session hook has given the agent the state:
+
+```text
+[Stratum 0.5.0] This repository follows the Stratum workflow. ...
+Earliest open layer: 3 Architecture (1 item(s)) -> skill stratum-architecture + stratum-decision + stratum-reliability.
+Working memory (.stratum/memory/working.md):
+- Shipped: WI-0001 (shorten + redirect), WI-0002 (uppercase codes). Both merged to main.
+- Next candidate (not approved): HTTP layer (POST /links, GET /{code}) - needs a work item.
+- Before release: run the k6 redirect test for NFR-0001.
+```
+
+and `stratum next` says what is missing before the next release:
+
+```text
+1. Earliest open layer gate: 3 Architecture (1 item(s)).
+     - SVC-0001 has no approved SLO
+```
+
+</Steps>
+
+## What it felt like
+
+| | Without Stratum | With Stratum |
+|---|---|---|
+| Starting work | "build me a link shortener" → code in 5 minutes, assumptions everywhere | ~1 hour of conversation → 12 short documents you approved |
+| Big wishes | built all at once, or forgotten | sorted into horizons; `later` items shape today's design (runway) |
+| Tests | written after the code, if at all | planned per acceptance criterion and seen failing before the code |
+| Decisions | in someone's head or a chat log | `ADR-0001` with options, scores and the trade-off |
+| A bug report in Banglish | the agent edits whatever looks related | a bugfix item with reproduction, root cause, a scoped fix and a regression test |
+| Reviewing a PR | read the diff and hope | request → requirement → goal → vision, plus two independent validations |
+| Next session | re-explain the project | the hook and working memory brief the agent |
+| You typed | – | 4 approval commands; everything else was conversation |
+
+Total for this example: 24 documents, 4 commits, 2 merged pull requests, `stratum lint`: 0 errors. See
+[Files and folders](/example/files) for what the repository looks like afterwards.

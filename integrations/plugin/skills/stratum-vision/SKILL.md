@@ -24,6 +24,12 @@ understood in 3-5 bullets and ask the user to correct it.
 When the user is unsure, offer 2-3 concrete options with their consequences and let them pick.
 A number nobody knows becomes an assumption plus a question, never a made-up value.
 
+## Horizons, scenarios, playback
+- The user will mix long-term and short-term wishes. Sort each into a horizon (now/next/later/someday) in the
+  vision's Horizons table; for large ideas hand over to `stratum-shape` for the capability map.
+- For each main topic, run `stratum-elicit`: scenarios, decision-brief questions with your recommendation,
+  and a playback ("What I understood") before you propose. Keep the ELC record.
+
 ## Write
 1. `stratum new vision "<name>"`: fill every section from the interview. Keep "Discussion log" entries.
 2. For each goal: `stratum new goal "<outcome>" --traces VIS-xxxx --priority must|should|could`.

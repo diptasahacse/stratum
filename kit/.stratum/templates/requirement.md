@@ -7,6 +7,7 @@ version: 1.0.0
 owner: {{owner}}
 priority: {{priority}}
 traces: {{traces}}
+horizon: {{horizon}}
 summary: "{{one line}}"
 ---
 

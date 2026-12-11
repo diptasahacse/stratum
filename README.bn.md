@@ -31,7 +31,7 @@ copilot plugin marketplace add diptasahacse/stratum  && copilot plugin install s
 # Gemini CLI
 gemini extensions install ./integrations/gemini
 
-# Agent Skills চেনে এমন যেকোনো tool (Command Code, Cursor, OpenCode, Windsurf, Kiro...)
+# Agent Skills চেনে এমন যেকোনো tool (Command Code, Puku CLI, Cursor, OpenCode, Windsurf, Kiro...)
 python3 install.py --global-skill
 
 # সরাসরি repo-তে (আগে preview দেখে নিন)
@@ -64,6 +64,16 @@ python3 install.py <আপনার-repo> --tools auto --ci github --hooks
 
 প্রতিটা document `traces` দিয়ে তার উপরের document-এর সাথে যুক্ত। `stratum trace <ID>` চালালে
 code-এর কাজ থেকে vision পর্যন্ত পুরো chain দেখা যায়।
+
+### 0.5-এ নতুন
+
+- **Component অনুযায়ী document**: প্রতিটা component-এর সব document এক folder-এ
+  (`docs/domains/<domain>/components/<component>/`)। পুরনো project সরাতে `stratum migrate layout`।
+- **১৬ ধাপের lifecycle** (`stratum lifecycle`), নতুন document type: elicitation, assumption, contract, test plan,
+  readiness, release, runbook, incident, waiver ইত্যাদি।
+- **Horizon** (now/next/later/someday): বড় idea থেকে আজ কী বানাব ঠিক করা, `stratum map`, পরের জিনিসের জন্য runway।
+- **পুরোপুরি বোঝা**: ৭ ধরনের scenario, option আর agent-এর recommendation সহ প্রশ্ন, playback, আর ELC record।
+- **Code-এর আগে সব**: assumption, `stratum impact --what-if`, readiness review, test-first round।
 
 ## যেকোনো request থেকে PR
 
@@ -153,5 +163,5 @@ cd docs-site && npm install && npm run dev     # http://localhost:3000
 
 - Terminal approval-এর TTY check আসল তালা না। আসল নিরাপত্তা আসে CODEOWNERS, protected branch আর PR approval থেকে।
 - Intent routing keyword-ভিত্তিক সাহায্যকারী মাত্র। শেষ বিচার agent নিজে করে।
-- Agent-side hook শুধু সেই tool-গুলোতে কাজ করে যারা hook support করে (Claude Code, Codex, Command Code, Gemini CLI, Cursor)। Python না থাকলে hook চুপ থাকে, কিছু আটকায় না। বাকি সবার জন্য git hook আর CI-ই ভরসা।
+- Agent-side hook শুধু সেই tool-গুলোতে কাজ করে যারা hook support করে (Claude Code, Codex, Command Code, Puku CLI, Gemini CLI, Cursor)। Python না থাকলে hook চুপ থাকে, কিছু আটকায় না। বাকি সবার জন্য git hook আর CI-ই ভরসা।
 - Stratum platform engineering বা SRE-র জায়গা নেয় না। এর কাজ decision, traceability আর approval সুসংগত রাখা।

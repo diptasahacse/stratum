@@ -16,6 +16,17 @@ stratum status && cat STATUS.md                 # project analytics
 
 Approvals are interactive by design (`stratum approve <ID>` needs a real terminal), so try them yourself.
 
+## Shortly: a complete small project
+
+`examples/shortly/` builds a link shortener from vision to two merged pull requests with the real engine: constitution,
+vision, persona, goal, capability, 2 requirements, 2 NFRs, an ADR, a service, a feature and a Banglish bug report,
+with validations and PR bodies. The result is committed in `examples/shortly/project/` (with `.transcript/`, every
+command's output in order); the documentation walks through it under "Example: a small project".
+
+```bash
+python3 examples/shortly/build_example.py /tmp/shortly
+```
+
 ## Executable walkthroughs
 
 The test suites are complete, runnable scenarios. Read them as examples:

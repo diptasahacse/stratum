@@ -1,0 +1,84 @@
+---
+title: Shaping and test-first
+---
+
+# From a big idea to tested code
+
+Users rarely arrive with a neat specification. They arrive with "Facebook-level authentication" - and mean
+sign-in and sign-up now, MFA soon, passkeys and enterprise SSO one day. Stratum 0.5 adds four habits so that
+**every decision, connection and test is known before the first line of code**.
+
+## 1. Horizons and the capability map
+
+Every wish gets a horizon: `now`, `next`, `later` or `someday`. Nothing is dropped, nothing is built early.
+
+```text
+$ stratum map
+NOW
+  CAP-0001   Sign-in and sign-up                [approved]  FRs: 6
+  CAP-0002   Password reset                     [approved]  FRs: 2
+NEXT
+  CAP-0003   MFA (TOTP, SMS)                    [approved]  FRs: 0  runway: ADR-0004
+LATER
+  CAP-0004   Enterprise SSO (SAML, SCIM)        [approved]  FRs: 0  runway: ADR-0004
+```
+
+Only `now` is specified in depth. `next`/`later` capabilities need **runway**: an ADR that says what today's
+design must not block (lint `RUNWAY`). A `now` capability that depends on a `later` one is flagged
+(`HORIZON_DEPENDENCY`), and work on a non-`now` item warns (`HORIZON_NOT_NOW`). Skill: `stratum-shape`.
+
+## 2. Elicitation: scenarios, decision briefs, playback
+
+For each `now` topic the agent writes scenarios of seven kinds - normal, edge, failure, abuse, scale, legal, future -
+and checks each against the documents. Gaps become **decision briefs**, never empty questions:
+
+> Should a password reset log out other devices? **A.** yes, all (safest; annoying on shared tablets) **B.** only
+> if the user ticks it **C.** never. **Recommendation: A**, confidence medium - an attacker who triggered the reset
+> must lose access.
+
+Before proposing, the agent plays back what it understood and lets the user correct it. The `ELC` record keeps the
+scenarios, questions, answers, playback and rejected alternatives - the *how it was thought*, not only the result.
+An open question without Options and Recommendation is flagged (`DECISION_BRIEF`). Skill: `stratum-elicit`.
+
+## 3. Assumptions and impact before change
+
+Anything believed but unproven is an `ASM`. When it is invalidated, lint lists every document that relied on it
+(`ASSUMPTION_INVALIDATED`). Before changing an approved document:
+
+```text
+$ stratum impact FR-0002 --what-if          (from the Shortly example)
+What if FR-0002 - Redirect a short link changes?
+
+Decisions and design to revisit:
+  [re-approve] ADR-0001     adr          approved     One small service with SQLite
+  [re-approve] SVC-0001     service      approved     Links service
+
+Work, tests and readiness to re-check:
+  [re-approve] WI-0001      work         done         Shorten and redirect links
+  [update    ] RDY-0001     readiness    approved     Shortening and redirects
+  [update    ] TPL-0001     test-plan    approved     Shortening and redirects
+
+Components affected (owners to notify):
+  docs/components/links-service  owner: dipta
+
+Total: 6 downstream document(s). Nothing was changed.
+```
+
+## 4. Readiness and the testing rounds
+
+Tier 2+ work needs an approved **readiness review** (`RDY`) before it starts: decisions, open items (none),
+assumptions, the test plan and the impact. Then the rounds:
+
+| Round | What | How |
+|---|---|---|
+| R1 | document lint | `stratum lint` (completeness, measurable targets, vague words like "fast", "user-friendly", "moto", "pore dekha jabe") |
+| R2 | critic review | `stratum validation <ID> --kind doc-review` |
+| R3 | scenario walkthrough | `--kind walkthrough`: every scenario answered by approved documents |
+| R4 | test-first | `--kind test-first`: every acceptance criterion has a test, and it fails before the code |
+| R5 | code validation | `--kind code` by a validator who did not write it |
+| R6 | integration | `stratum new integration` for cross-component flows |
+| R7 | non-functional | load, security and NFR tests from `TPL` |
+
+Defaults are warnings (`[quality]` in `.stratum/config.toml`); set `test_first = "error"` or
+`readiness = "error"` to make them hard gates. Unknowns that thinking cannot settle become a time-boxed
+**spike** (`--kind spike`), whose output is a decision, not production code.

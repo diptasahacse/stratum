@@ -39,6 +39,9 @@ class Repo:
         sh(self.dir, "git", "config", "user.email", "t@example.com")
         sh(self.dir, "git", "config", "user.name", "tester")
         shutil.copytree(KIT, self.dir / ".stratum")
+        # These suites cover the core invariants on the 0.4 by-type layout; tests/test_v05.py covers the scoped one.
+        cfg = self.dir / ".stratum" / "config.toml"
+        cfg.write_text(cfg.read_text(encoding="utf-8").replace('mode = "scoped"', 'mode = "by-type"', 1), encoding="utf-8")
 
     def cli(self, *args, check=True, env=None):
         e = dict(os.environ)

@@ -284,11 +284,29 @@ rules are enforced by git and CI. Each tool gets the best wiring it documents (`
 |---|---|---|
 | Contract | `AGENTS.md` (+ pointer files such as `CLAUDE.md`, `.github/copilot-instructions.md`, Gemini `context.fileName`) | every agent |
 | Skills | `.agents/skills/` (+ `.claude/skills/`, `.kiro/skills/`) | every skills-capable agent |
-| Roles | subagents in `.claude/agents/`, `.codex/agents/`, `.commandcode/agents/`, `.github/agents/` | tools with subagents |
+| Roles | subagents in `.claude/agents/`, `.codex/agents/`, `.commandcode/agents/`, `.puku-cli/agents/`, `.github/agents/` | tools with subagents |
 | Tools | `stratum mcp` (MCP server) | every MCP client |
-| Agent-side guard | `stratum hook` in `.claude/settings.json`, `.codex/hooks.json`, `.commandcode/settings.json`, `.gemini/settings.json`, `.cursor/hooks.json` | tools with hooks |
+| Agent-side guard | `stratum hook` in `.claude/settings.json`, `.codex/hooks.json`, `.commandcode/settings.json`, `.puku-cli/settings.json`, `.gemini/settings.json`, `.cursor/hooks.json` | tools with hooks |
 | Backstop | git pre-commit hook + CI | every tool and every human |
 
 In-tool packages: the Stratum plugin (Claude Code, Codex, Copilot CLI), the Gemini CLI extension and the
 `stratum-setup` skill install Stratum into a repository from inside the tool. A tool Stratum does not know:
 `stratum tools custom`, `stratum mcp-config --absolute`, or `stratum prompt` for chat-only tools.
+
+## 15. Scoped layout, lifecycle and shaping (0.5)
+- **Layout** (`[layout] mode`): `scoped` puts each component's documents in
+  `docs/domains/<domain>/components/<component>/` (or `docs/components/<component>/`), product-wide documents in
+  `docs/product/`, shared decisions in `docs/platform/`. Create with `--component`, `--module`, `--domain` or
+  `--platform`; work tracing a component's document is placed there automatically. `stratum migrate layout` moves a
+  `by-type` project (IDs and approvals unchanged). `stratum codeowners` derives CODEOWNERS from owners.
+- **Lifecycle**: 16 stages in 5 phases (`stratum lifecycle [--component X]`); the layers stay the gates.
+- **Horizons**: capabilities, goals and requirements carry `horizon: now|next|later|someday`. Only `now` is
+  specified in depth; `next`/`later` need runway in an ADR (`runway: [CAP-..]` or a trace). `stratum map`.
+- **Elicitation**: scenarios (normal, edge, failure, abuse, scale, legal, future), decision briefs (Options +
+  Recommendation), a playback, and an `ELC` record. Skills `stratum-shape`, `stratum-elicit`.
+- **Before Build**: assumptions (`ASM`), `stratum impact <ID> --what-if`, an approved readiness review (`RDY`) for
+  tier 2+, a test plan (`TPL`), and a passing `test-first` validation. Unknowns become `--kind spike`.
+- **Quality rules** (`[quality]`): `test_first`, `readiness`, `ambiguity`, `decision_briefs`, `runway` are
+  `warn` by default; set `error` to enforce. Waivers (`WVR`) need `expires:`; breaking contracts need the
+  consumers' owners' approvals.
+

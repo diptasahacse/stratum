@@ -1,0 +1,59 @@
+---
+title: Scoped layout
+---
+
+# Scoped layout: one folder per component
+
+With thousands of components, one `docs/20-analysis/requirements/` folder with every requirement of the company
+does not scale: nobody can find their own documents, ownership is unclear, and an agent loads far too much context.
+Since 0.5, new projects use the **scoped** layout: documents live next to the thing they are about.
+
+```text
+docs/
+├── governance/                    constitution, waivers, org policies
+├── product/                       what the whole product is for
+│   ├── vision/  strategy/  research/  elicitation/
+│   ├── capabilities/  release-plans/  changes/ (cross-component XCH)
+├── platform/                      shared decisions and platform components
+│   ├── decisions/  components/<name>/
+└── domains/<domain>/              e.g. payments, identity
+    ├── DOM-0001-payments.md
+    └── components/<component>/    e.g. checkout-api
+        ├── SVC-0007-checkout-api.md      kind, owner, code_paths
+        ├── requirements/  nfr/  decisions/  contracts/  ux/  slo/
+        ├── questions/  elicitation/  tests/  readiness/
+        ├── work/  tasks/  validations/  releases/  runbooks/  incidents/
+        └── modules/<module>/requirements/ ...
+```
+
+Small projects skip domains: `docs/components/<component>/` (as in the [Shortly example](/example/files)).
+
+## How a document finds its folder
+
+| You run | It goes to |
+|---|---|
+| `stratum new requirement "..." --component checkout-api` | `domains/payments/components/checkout-api/requirements/` |
+| `stratum new requirement "..." --component checkout-api --module cart` | `.../checkout-api/modules/cart/requirements/` |
+| `stratum new work "..." --traces FR-0042` | the component of FR-0042 (inferred) |
+| `stratum new adr "..." --platform` | `platform/decisions/` |
+| `stratum new component "Checkout API" --domain payments --kind service` | `domains/payments/components/checkout-api/` |
+| `stratum new capability "..."` | `product/capabilities/` |
+
+A **component** is anything with its own owner and code: `kind` is `service`, `web-app`, `mobile-app`,
+`data-pipeline`, `ml-model`, `library` or `platform-service`. It keeps the `SVC` prefix, so old IDs stay valid.
+
+## Ownership
+
+`stratum codeowners --governance @arch-board` prints a CODEOWNERS file from the component and domain owners and their
+`code_paths`; `--write` saves it to `.github/CODEOWNERS`. Pull requests that touch a component's documents or code
+then need its owners' review - the same people who approve its documents.
+
+## Moving an existing project
+
+```bash
+stratum migrate layout --dry-run   # what would move where
+stratum migrate layout             # git mv, then sets [layout] mode = "scoped"
+```
+
+IDs do not change and approvals stay valid (they are bound to content, not path). Projects that prefer the old
+layer folders keep `[layout] mode = "by-type"`; every command works in both.

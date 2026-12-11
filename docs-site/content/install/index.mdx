@@ -15,7 +15,7 @@ it whoever wrote the change. What differs per tool is only how much extra wiring
 | Way | Best when | Command |
 |---|---|---|
 | **In-tool package** | you live in Claude Code, Codex, Copilot CLI or Gemini CLI | install the plugin / extension once, then say *"set up Stratum here"* in any repository |
-| **Setup skill** | any tool that supports Agent Skills (Command Code, Cursor, OpenCode, Windsurf, Kiro, ...) | `python3 install.py --global-skill` once, then say *"set up Stratum here"* |
+| **Setup skill** | any tool that supports Agent Skills (Command Code, Puku CLI, Cursor, OpenCode, Windsurf, Kiro, ...) | `python3 install.py --global-skill` once, then say *"set up Stratum here"* |
 | **Installer** | scripts, CI, a fleet of repositories, or no AI tool at hand | `python3 install.py <repo> --tools auto` (or the one-liner below) |
 
 All three run the same installer, so the result is identical. The installer previews first with `--dry-run`, touches
@@ -51,6 +51,7 @@ py get-stratum.py . --tools auto
 | [Claude Code](/install/claude-code) | `CLAUDE.md` → `AGENTS.md` | ✓ | ✓ | ✓ | guard, session, prompt routing | plugin |
 | [OpenAI Codex](/install/codex) | `AGENTS.md` | ✓ | ✓ (TOML) | ✓ | guard, session, prompt routing | plugin |
 | [Command Code](/install/command-code) | `AGENTS.md` | ✓ | ✓ | ✓ | guard, session | setup skill |
+| [Puku CLI](/install/puku) | via session hook | ✓ | ✓ | ✓ | guard, session, prompt routing | setup skill |
 | [Gemini CLI](/install/gemini-cli) | `AGENTS.md` via `context.fileName` | ✓ | – | ✓ | guard, session | extension |
 | [GitHub Copilot](/install/copilot) | `AGENTS.md` + instructions file | ✓ | ✓ (custom agents) | ✓ (VS Code) | – (git + CI) | plugin (CLI) |
 | [Cursor](/install/cursor) | `AGENTS.md` | ✓ | – | ✓ | shell guard | setup skill |

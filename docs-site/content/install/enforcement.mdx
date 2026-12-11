@@ -10,7 +10,7 @@ Instructions are suggestions to a model. Stratum's rules are enforced in three p
 
 | Layer | Where | Covers |
 |---|---|---|
-| **Agent-side hooks** | Claude Code, Codex, Command Code, Gemini CLI, Cursor | stops a protected action before it happens and tells the model why |
+| **Agent-side hooks** | Claude Code, Codex, Command Code, Puku CLI, Gemini CLI, Cursor | stops a protected action before it happens and tells the model why |
 | **git pre-commit hook** | every machine with `--hooks` | every commit, whatever tool or human made it |
 | **CI on the pull request** | GitHub Actions / GitLab | the final gate: lint, status, scope, dependencies, contracts, fitness |
 
@@ -25,6 +25,8 @@ Instructions are suggestions to a model. Stratum's rules are enforced in three p
 | edit outside the current work item's `scope` | warn | – | – | – | – |
 | project state at session start | ✓ | ✓ | ✓ | ✓ | – |
 | intent routing for each message | ✓ | ✓ | – | – | – |
+
+Puku CLI gets the same as Codex (deny, deny, deny, deny + reason, project state, routing).
 
 Configure it under `[guard]` in `.stratum/config.toml`: `protected`, `human_owned`, `scope = "warn" | "block" | "off"`,
 `block_no_verify`. `[adapters] agent_hooks = false` turns the agent-side hooks off entirely.

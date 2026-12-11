@@ -1,0 +1,5 @@
+$ stratum approve WI-0001 --packet   (by dipta)
+
+Approving 1 document(s) as 'dipta' via terminal:
+  - WI-0001      work         proposed   Shorten and redirect links   [sha256:b0de1482c0035f7c5d3b]
+Recorded 1 approval(s). STATUS.md and the index were refreshed.

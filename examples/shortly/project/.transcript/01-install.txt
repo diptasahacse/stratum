@@ -1,0 +1,30 @@
+Installing Stratum into /tmp/sh5
+AGENTS.md: Stratum block installed (existing content kept)
+Tools: agents, claude, codex
+skills -> .agents/skills
+skills -> .claude/skills
+claude -> CLAUDE.md
+roles -> .claude/agents (10 subagents, claude format)
+.mcp.json: updated (MCP server)
+.claude/settings.json: updated (guard + session hooks)
+note (claude): Prefer the Stratum plugin (/plugin install stratum@stratum); with it, wire `claude-plugin` here instead.
+roles -> .codex/agents (10 subagents, codex format)
+.codex/config.toml: updated (MCP server)
+.codex/hooks.json: updated (guard + session hooks)
+note (codex): Codex loads a project's .codex/ config, MCP servers and hooks only after you trust the project; review and trust the Stratum hooks once with /hooks.
+CON-0001 created: docs/governance/CON-0001-project-constitution.md
+.gitattributes: union merge for the approval log (parallel PRs never conflict)
+git hooks: core.hooksPath -> .githooks (pre-commit runs stratum lint --ci)
+
+Stratum is installed. Next: open your AI tool here and say `stratum onboard`.
+
+Next steps
+  1. Open your AI tool in the repository and just talk to it (no commands needed),
+     e.g. "set up Stratum for this project" - it will run onboarding.
+  2. Review and approve the constitution:  python3 .stratum/bin/stratum.py approve CON-0001
+  3. Existing codebase? Onboarding scans it and documents what exists before any change.
+  4. Commit .stratum/, docs/, AGENTS.md, STATUS.md and the tool folders. Protect them with CODEOWNERS
+     (.stratum/adapters/CODEOWNERS.example).
+  5. Check the installation any time:  python3 .stratum/bin/stratum.py doctor
+Tip: alias stratum="python3 .stratum/bin/stratum.py"   (Windows: doskey stratum=py .stratum\bin\stratum.py $*)
+

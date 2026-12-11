@@ -1,0 +1,144 @@
+---
+title: Files and folders
+---
+
+# Shortly: files and folders
+
+The repository after the two pull requests (tool copies of skills and the engine internals are collapsed):
+
+```text
+shortly/
+├── AGENTS.md                      the contract every agent reads (Stratum block + your own text)
+├── CLAUDE.md                      @AGENTS.md - pointer for Claude Code
+├── README.md
+├── STATUS.md                      generated project status - never edited by hand
+├── src/shortly/app.py             the code (WI-0001, WI-0002)
+├── tests/test_app.py              4 tests, one per acceptance criterion + the regression test
+│
+├── docs/                          the source of truth (scoped layout)
+│   ├── governance/
+│   │   └── CON-0001-project-constitution.md
+│   ├── product/                   what the whole product is for
+│   │   ├── vision/VIS-0001-shortly-short-links-for-small-shops.md
+│   │   ├── vision/goals/GOAL-0001-share-a-short-link-in-under-10-seconds.md
+│   │   ├── vision/personas/PER-0001-shop-owner.md
+│   │   ├── capabilities/CAP-0001-link-shortening.md      horizon: now
+│   │   └── capabilities/CAP-0002-click-analytics.md      horizon: later
+│   └── components/links-service/  everything about one component, in one folder
+│       ├── SVC-0001-links-service.md                     owner, code_paths, kind
+│       ├── elicitation/ELC-0001-shortening-and-redirecting-links.md
+│       ├── questions/Q-0001-how-long-does-a-short-link-live.md   a decision brief
+│       ├── requirements/FR-0001-create-a-short-link.md
+│       ├── requirements/FR-0002-redirect-a-short-link.md
+│       ├── nfr/NFR-0001-redirect-latency.md
+│       ├── nfr/NFR-0002-only-web-links-can-be-shortened.md
+│       ├── decisions/ADR-0001-one-small-service-with-sqlite.md   with runway for CAP-0002
+│       ├── tests/TPL-0001-shortening-and-redirects.md
+│       ├── readiness/RDY-0001-shortening-and-redirects.md
+│       ├── work/WI-0001-shorten-and-redirect-links.md
+│       ├── work/WI-0002-uppercase-short-codes-return-404.md
+│       └── validations/VAL-0001 ... VAL-0006   spec, test-first and code validation per work item
+│
+├── .stratum/
+│   ├── bin/stratum.py             the engine (one Python file, standard library only)
+│   ├── config.toml                your process settings (human-owned)
+│   ├── approvals.jsonl            every human approval with the document's hash (append-only)
+│   ├── memory/                    working.md, foundation.md, glossary.md, preferences.md
+│   ├── skills/  agents/  templates/  adapters/   (from the kit)
+│   └── WORKFLOW.md
+│
+├── .agents/skills/                skills for every AGENTS.md agent
+├── .claude/  skills/ agents/ settings.json        Claude Code wiring (or the plugin instead)
+├── .codex/   agents/*.toml config.toml hooks.json  Codex wiring
+├── .mcp.json                      the stratum MCP server
+└── .githooks/pre-commit           lint on every commit, whatever tool made it
+```
+
+## One document: a work item
+
+`docs/components/links-service/work/WI-0002-uppercase-short-codes-return-404.md`
+
+```markdown
+---
+id: WI-0002
+type: work
+kind: bugfix
+title: "Uppercase short codes return 404"
+status: done
+tier: 1
+version: 1.0.0
+owner: dipta
+assignee: implementer-agent
+severity: medium
+traces: [FR-0002]
+packet: []
+scope: [src/shortly/**, tests/**]
+branch: bugfix/WI-0002-uppercase-short-codes-return-404
+pr:
+summary: Codes typed in uppercase must still redirect
+---
+
+# Uppercase short codes return 404
+
+## Request
+customer bolche link e boro hater letter dile 404 ashche
+
+## Reproduction
+1. Create a link: code `abcd234`. 2. Open `/ABCD234` (phones auto-capitalise). 3. HTTP 404.
+
+## Root cause
+`resolve()` compares codes case-sensitively, but codes only ever contain lowercase letters (FR-0001 business rule).
+
+## Fix approach
+Normalise the code to lowercase in `resolve()`. Add a regression test that fails before the fix.
+
+## Acceptance criteria
+1. **Given** code `abcd234` exists **when** `/ABCD234` is opened **then** the visitor is redirected (FR-0002 AC1).
+```
+
+The frontmatter is what the engine reads (status, traces, scope); the body is what people read. The user's own
+words stay in **Request**, so the PR shows exactly what was asked.
+
+## One line of the approval log
+
+```json
+{"action": "approve", "id": "CON-0001", "type": "constitution",
+ "path": "docs/governance/CON-0001-project-constitution.md",
+ "hash": "sha256:b2b40158d2939f5fe22c", "version": "1.0.0",
+ "by": "dipta", "at": "2026-12-11T02:34:46Z", "channel": "terminal", "note": ""}
+```
+
+## Traceability, any time
+
+```text
+$ stratum trace WI-0002
+WI-0002 - Uppercase short codes return 404  [work, done]
+
+Upstream - why it exists:
+  - FR-0002  Redirect a short link  [requirement, approved ✓]
+    - CAP-0001  Link shortening  [capability, approved ✓]
+      - GOAL-0001  Share a short link in under 10 seconds  [goal, approved ✓]
+        - VIS-0001  Shortly: short links for small shops  [vision, approved ✓]
+```
+
+## STATUS.md (excerpt)
+
+```markdown
+| Layer | Documents | Approved | Proposed | Draft | Gate |
+|---|---|---|---|---|---|
+| 0 Governance | 1 | 1 | 0 | 0 | ✅ passed |
+| 1 Vision | 4 | 4 | 0 | 0 | ✅ passed |
+| 2 Analysis | 6 | 6 | 0 | 0 | ✅ passed |
+| 3 Architecture | 2 | 2 | 0 | 0 | ⛔ open (1) |
+| 4 Planning | 4 | 4 | 0 | 0 | ✅ passed |
+```
+
+The open architecture gate is the missing SLO for SVC-0001: the next thing to decide before the first release.
+`CAP-0002` (click analytics, horizon `later`) does not hold any gate open: it is specified only when it moves to `now`.
+
+## Build it yourself
+
+```bash
+python3 examples/shortly/build_example.py /tmp/shortly
+cd /tmp/shortly && ls .transcript/     # every command's real output, in order
+```

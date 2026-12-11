@@ -51,6 +51,8 @@ server আর `.codex/hooks.json`-এ hook বসে। Codex project-কে tru
 **Command Code**: `--tools commandcode`। এতে `.commandcode/agents/`-এ role, `.commandcode/settings.json`-এ hook
 আর `.mcp.json`-এ MCP server বসে। Skill `.agents/skills/` থেকে পড়ে। সব repo-র জন্য `install.py --global-skill`।
 
+**Puku CLI**: `--tools puku`। এতে `.puku-cli/skills/`-এ skill, `.puku-cli/agents/`-এ role, `.puku-cli/settings.json`-এ hook আর `.mcp.json`-এ MCP server বসে। Puku নিজে AGENTS.md পড়ে না, তাই session শুরুর hook ওকে AGENTS.md পড়তে বলে দেয়।
+
 **Gemini CLI**: `gemini extensions install ./stratum/integrations/gemini`, অথবা `--tools gemini`।
 `.gemini/settings.json`-এ AGENTS.md (`context.fileName`), MCP server আর hook বসে।
 

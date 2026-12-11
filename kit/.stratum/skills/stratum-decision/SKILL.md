@@ -35,3 +35,9 @@ Roles: **architect** writes, **critic** attacks, the **human** decides.
 ## After approval
 - An approved ADR is immutable. A new decision needs a new ADR, and the human runs `stratum supersede OLD NEW`.
 - Propose a foundation memory fact: "<choice> [src: ADR-x]".
+
+## Assumptions and impact
+Every input you cannot prove is an assumption: `stratum new assumption "..."`, and decisions that rely on it
+trace it. If it is later invalidated, lint lists everything that relied on it. Before changing any approved
+decision or requirement, run `stratum impact <ID> --what-if` and include the result in the change request.
+Each ADR states the runway: which next/later capabilities (horizons) it must not block.

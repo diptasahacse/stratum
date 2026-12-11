@@ -1,0 +1,10 @@
+$ stratum map
+Capability map - Shortly
+
+NOW
+  CAP-0001   Link shortening                              [approved]  FRs: 2
+
+LATER
+  CAP-0002   Click analytics                              [approved]  FRs: 0  runway: ADR-0001
+
+now = build in this release; next/later = design must not block them (runway); someday = recorded only.
